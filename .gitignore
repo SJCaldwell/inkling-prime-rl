@@ -1,0 +1,10 @@
+.venv/
+.env
+.pytest_cache/
+__pycache__/
+*.pyc
+artifacts/
+wandb/
+rlm_evals/data_cache/
+rlm_evals/results/
+.DS_Store
