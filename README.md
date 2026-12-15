@@ -20,9 +20,23 @@ Multi-turn Reinforcement Learning from Verifiable Rewards (RLVR) post-training a
 
 ## RLM Paper Benchmarks (`prime-agent` Native Harness)
 
-All evaluations run unmodified headless `prime-agent` (`-p --mode json --no-session`) using its verbatim native system prompt against `1×H100` vLLM (`131,072` context, `16,384` max output tokens) with task contexts offloaded to the workspace (`context.txt`).
+All evaluations run unmodified headless `prime-agent` (`-p --mode json --no-session`) using its verbatim native system prompt against `1×H100` vLLM (`131,072` context, `16,384` max output tokens) with task contexts offloaded to the workspace (`context.txt`), `--limit 10 --concurrency 4 --timeout 420`. Raw per-task metrics are saved in [`benchmarks/rlm_evals_base_vs_v1.json`](benchmarks/rlm_evals_base_vs_v1.json).
 
-*Benchmark run in progress — full Base vs. `inkling-prime-v1` table (`s_niah`, `oolong`, `oolong_pairs`, `codeqa`) will be populated automatically upon completion.*
+| Benchmark | Model | N | Score% | Exact% | `T1Unk%` | `ToolErr%` | Avg Turns | Sub Used% | Wall P50 | Timeouts |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`s_niah`** (64K, $O(1)$) | `Inkling-2-Mini` (base) | 10 | `100.00%` | `100.00%` | `0.00%` | `0.00%` | `5.00` | `0%` | `7.8s` | `0/10` |
+| **`s_niah`** (64K, $O(1)$) | **`inkling-prime-v1`** | 10 | **`100.00%`** | **`100.00%`** | **`0.00%`** | **`0.00%`** | **`4.30`** | `0%` | **`7.1s`** | **`0/10`** |
+| **`oolong`** (131K, $O(N)$) | `Inkling-2-Mini` (base) | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.90` | `100%` | `420.0s` | `10/10` |
+| **`oolong`** (131K, $O(N)$) | **`inkling-prime-v1`** | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.20` | `80%` | `420.0s` | `10/10` |
+| **`oolong_pairs`** (32K, $O(N^2)$ F1) | `Inkling-2-Mini` (base) | 10 | `47.31%` | `0.00%` | `0.00%` | `0.43%` | `23.30` | `100%` | `420.0s` | `6/10` |
+| **`oolong_pairs`** (32K, $O(N^2)$ F1) | **`inkling-prime-v1`** | 10 | **`64.47%`** *(+17.2)* | `0.00%` | **`0.00%`** | **`0.00%`** | `23.50` | `100%` | **`348.9s`** | **`3/10`** |
+| **`codeqa`** (LongBench-v2, ~3.4M chars) | `Inkling-2-Mini` (base) | 10 | `80.00%` | `80.00%` | `10.00%` | `1.43%` | `15.00` | `0%` | `25.1s` | `0/10` |
+| **`codeqa`** (LongBench-v2, ~3.4M chars) | **`inkling-prime-v1`** | 10 | **`80.00%`** | **`80.00%`** | **`0.00%`** | **`0.00%`** | **`9.50`** *(-37%)* | `0%` | `32.3s` | **`0/10`** |
+
+### Key Takeaways (Base -> v1, and Targets for Stage-3 `v2` RLM Elicitation)
+- **`+17.16 pts` on `OOLONG-Pairs` F1 (`47.31% -> 64.47%`):** On the hardest quadratic-complexity benchmark from `rlm.pdf` (where 7/10 completed `v1` episodes averaged **`92.1% F1`**, peaking at **`0.992 F1`** on Task 1), `inkling-prime-v1` cut timeouts in half (`6/10 -> 3/10`) and dropped median wall time from `420.0s` to `348.9s`.
+- **Zero tool errors across all 40 episodes on `v1`:** `0 / 459` tool errors (`0.00%`) and `0 / 40` Turn-1 unknown tool calls (`0.00%`), while cutting `codeqa` turns by **37%** (`15.0 -> 9.5` turns) at identical `80%` accuracy on multi-million-character repositories.
+- **Clear Stage-3 `v2` target (`oolong` @ 131K = `0%`, 10/10 timeouts):** Both models attempted textbook 8-chunk `rlm.spawn()` fan-out over all `3,182` lines (`4 episodes × 8 subagents = 32` heavy subagents saturating 1×H100), but wasted turns in `asyncio.sleep` polling loops, misremembered `RLMChildResult` field names (`r.name` vs `r.session_name`), and wrote chunks to hardcoded `/tmp` paths instead of isolated relative `cwd`. Fixing subagent orchestration, chunk sizing, and completion-notice discipline is the exact focus of **`inkling-prime-v2` (RLM Edition)**.
 
 ---
 
