@@ -20,23 +20,27 @@ Multi-turn Reinforcement Learning from Verifiable Rewards (RLVR) post-training a
 
 ## RLM Paper Benchmarks (`prime-agent` Native Harness)
 
-All evaluations run unmodified headless `prime-agent` (`-p --mode json --no-session`) using its verbatim native system prompt against `1×H100` vLLM (`131,072` context, `16,384` max output tokens) with task contexts offloaded to the workspace (`context.txt`), `--limit 10 --concurrency 4 --timeout 420`. Raw per-task metrics are saved in [`benchmarks/rlm_evals_base_vs_v1.json`](benchmarks/rlm_evals_base_vs_v1.json).
+All evaluations run unmodified headless `prime-agent` (`-p --mode json --no-session`) using its verbatim native system prompt against `1×H100` vLLM (`131,072` context, `16,384` max output tokens) with task contexts offloaded to the workspace (`context.txt` or `documents/`), `--limit 10 --concurrency 4 --timeout 420`. Raw per-task metrics across all 50 tasks/model are saved in [`benchmarks/rlm_evals_base_vs_v1.json`](benchmarks/rlm_evals_base_vs_v1.json).
 
 | Benchmark | Model | N | Score% | Exact% | `T1Unk%` | `ToolErr%` | Avg Turns | Sub Used% | Wall P50 | Timeouts |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`s_niah`** (64K, $O(1)$) | `Inkling-2-Mini` (base) | 10 | `100.00%` | `100.00%` | `0.00%` | `0.00%` | `5.00` | `0%` | `7.8s` | `0/10` |
-| **`s_niah`** (64K, $O(1)$) | **`inkling-prime-v1`** | 10 | **`100.00%`** | **`100.00%`** | **`0.00%`** | **`0.00%`** | **`4.30`** | `0%` | **`7.1s`** | **`0/10`** |
-| **`oolong`** (131K, $O(N)$) | `Inkling-2-Mini` (base) | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.90` | `100%` | `420.0s` | `10/10` |
-| **`oolong`** (131K, $O(N)$) | **`inkling-prime-v1`** | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.20` | `80%` | `420.0s` | `10/10` |
-| **`oolong_pairs`** (32K, $O(N^2)$ F1) | `Inkling-2-Mini` (base) | 10 | `47.31%` | `0.00%` | `0.00%` | `0.43%` | `23.30` | `100%` | `420.0s` | `6/10` |
-| **`oolong_pairs`** (32K, $O(N^2)$ F1) | **`inkling-prime-v1`** | 10 | **`64.47%`** *(+17.2)* | `0.00%` | **`0.00%`** | **`0.00%`** | `23.50` | `100%` | **`348.9s`** | **`3/10`** |
+| **`browsecomp_plus`** (100 docs, ~4.2M chars) | `Inkling-2-Mini` (base) | 10 | **`90.00%`** | `60.00%` | `0.00%` | `0.00%` | `23.30` | `0%` | `41.6s` | `1/10` |
+| **`browsecomp_plus`** (100 docs, ~4.2M chars) | **`inkling-prime-v1`** | 10 | `80.00%` | **`80.00%`** | **`0.00%`** | **`0.00%`** | **`21.60`** | `0%` | **`38.4s`** | `1/10` |
 | **`codeqa`** (LongBench-v2, ~3.4M chars) | `Inkling-2-Mini` (base) | 10 | `80.00%` | `80.00%` | `10.00%` | `1.43%` | `15.00` | `0%` | `25.1s` | `0/10` |
 | **`codeqa`** (LongBench-v2, ~3.4M chars) | **`inkling-prime-v1`** | 10 | **`80.00%`** | **`80.00%`** | **`0.00%`** | **`0.00%`** | **`9.50`** *(-37%)* | `0%` | `32.3s` | **`0/10`** |
+| **`oolong_pairs`** (32K, $O(N^2)$ F1) | `Inkling-2-Mini` (base) | 10 | `47.31%` | `0.00%` | `0.00%` | `0.43%` | `23.30` | `100%` | `420.0s` | `6/10` |
+| **`oolong_pairs`** (32K, $O(N^2)$ F1) | **`inkling-prime-v1`** | 10 | **`64.47%`** *(+17.2)* | `0.00%` | **`0.00%`** | **`0.00%`** | `23.50` | `100%` | **`348.9s`** | **`3/10`** |
+| **`oolong`** (131K, $O(N)$) | `Inkling-2-Mini` (base) | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.90` | `100%` | `420.0s` | `10/10` |
+| **`oolong`** (131K, $O(N)$) | **`inkling-prime-v1`** | 10 | `0.00%` | `0.00%` | `0.00%` | `0.00%` | `11.20` | `80%` | `420.0s` | `10/10` |
+| **`s_niah`** (64K, $O(1)$) | `Inkling-2-Mini` (base) | 10 | `100.00%` | `100.00%` | `0.00%` | `0.00%` | `5.00` | `0%` | `7.8s` | `0/10` |
+| **`s_niah`** (64K, $O(1)$) | **`inkling-prime-v1`** | 10 | **`100.00%`** | **`100.00%`** | **`0.00%`** | **`0.00%`** | **`4.30`** | `0%` | **`7.1s`** | **`0/10`** |
 
 ### Key Takeaways (Base -> v1, and Targets for Stage-3 `v2` RLM Elicitation)
 - **`+17.16 pts` on `OOLONG-Pairs` F1 (`47.31% -> 64.47%`):** On the hardest quadratic-complexity benchmark from `rlm.pdf` (where 7/10 completed `v1` episodes averaged **`92.1% F1`**, peaking at **`0.992 F1`** on Task 1), `inkling-prime-v1` cut timeouts in half (`6/10 -> 3/10`) and dropped median wall time from `420.0s` to `348.9s`.
-- **Zero tool errors across all 40 episodes on `v1`:** `0 / 459` tool errors (`0.00%`) and `0 / 40` Turn-1 unknown tool calls (`0.00%`), while cutting `codeqa` turns by **37%** (`15.0 -> 9.5` turns) at identical `80%` accuracy on multi-million-character repositories.
-- **Clear Stage-3 `v2` target (`oolong` @ 131K = `0%`, 10/10 timeouts):** Both models attempted textbook 8-chunk `rlm.spawn()` fan-out over all `3,182` lines (`4 episodes × 8 subagents = 32` heavy subagents saturating 1×H100), but wasted turns in `asyncio.sleep` polling loops, misremembered `RLMChildResult` field names (`r.name` vs `r.session_name`), and wrote chunks to hardcoded `/tmp` paths instead of isolated relative `cwd`. Fixing subagent orchestration, chunk sizing, and completion-notice discipline is the exact focus of **`inkling-prime-v2` (RLM Edition)**.
+- **Zero tool errors across all 50 episodes on `v1`:** `0 / 666` tool errors (`0.00%`) and `0 / 50` Turn-1 unknown tool calls (`0.00%`), `-12%` fewer total tool calls (`758 -> 666`), `-37%` turns on `codeqa` (`15.0 -> 9.5`), and cleaner exact answers on `browsecomp_plus` (`80%` exact vs. base `60%` exact; base edged out `90%` vs `80%` via 1 fewer timeout on `q775`).
+- **Clear Stage-3 `v2` targets:**
+  1. **`oolong` @ 131K (`0%`, 10/10 timeouts):** Both models attempted 8-chunk `rlm.spawn()` fan-out over all `3,182` lines, but wasted turns in `asyncio.sleep()` polling loops instead of `await rlm.end_turn()`, misremembered `RLMChildResult.session_name` as `.name`, and handed subagents oversized 398-question chunks.
+  2. **Selective subagent fan-out on multi-hop deep research (`browsecomp_plus` / hard `codeqa`):** Neither model spawned subagents (`0/10`) on `browsecomp_plus` or `codeqa` — even when burning `79–83` single-agent turns on hard queries like `bcplus_q773`. Teaching event-driven `rlm.end_turn()` orchestration + depth-1 subagent worker efficiency is the core focus of **`inkling-prime-v2` (RLM Edition)**.
 
 ---
 

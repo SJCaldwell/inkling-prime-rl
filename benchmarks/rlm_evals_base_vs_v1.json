@@ -1,7 +1,7 @@
 {
   "base-inkling2-mini": {
     "run_name": "base-inkling2-mini",
-    "timestamp_utc": "2026-12-14T23:53:16.200980+00:00",
+    "timestamp_utc": "2026-12-15T23:34:54.062125+00:00",
     "provider": "modal-inkling",
     "model": "thinkingmachines/Inkling-2-Mini",
     "thinking": null,
@@ -62,6 +62,20 @@
         "wall_p50_s": 25.1,
         "wall_mean_s": 52.0,
         "timeouts": 0
+      },
+      "browsecomp_plus": {
+        "n": 10,
+        "score_pct": 90.0,
+        "exact_pct": 60.0,
+        "t1_unk_pct": 0.0,
+        "tool_err_pct": 0.0,
+        "avg_turns": 23.3,
+        "avg_subagent_calls": 0.0,
+        "subagent_used_pct": 0.0,
+        "avg_tokens": 976964,
+        "wall_p50_s": 41.6,
+        "wall_mean_s": 109.9,
+        "timeouts": 1
       }
     },
     "per_task": {
@@ -592,12 +606,144 @@
           "wall_seconds": 175.2,
           "timed_out": false
         }
+      ],
+      "browsecomp_plus": [
+        {
+          "task_id": "bcplus_100d_q769",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 35,
+          "tool_calls": 34,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 1191455,
+          "wall_seconds": 82.07,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q770",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 10,
+          "tool_calls": 9,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 219632,
+          "wall_seconds": 29.76,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q771",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 5,
+          "tool_calls": 4,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 78722,
+          "wall_seconds": 14.36,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q772",
+          "score": 1.0,
+          "exact_match": 0.0,
+          "turns": 6,
+          "tool_calls": 5,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 103922,
+          "wall_seconds": 15.48,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q773",
+          "score": 0.0,
+          "exact_match": 0.0,
+          "turns": 79,
+          "tool_calls": 79,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 4196697,
+          "wall_seconds": 420.13,
+          "timed_out": true
+        },
+        {
+          "task_id": "bcplus_100d_q774",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 25,
+          "tool_calls": 24,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 893183,
+          "wall_seconds": 108.31,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q775",
+          "score": 1.0,
+          "exact_match": 0.0,
+          "turns": 42,
+          "tool_calls": 41,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 2185442,
+          "wall_seconds": 319.99,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q776",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 12,
+          "tool_calls": 11,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 580731,
+          "wall_seconds": 50.42,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q778",
+          "score": 1.0,
+          "exact_match": 0.0,
+          "turns": 10,
+          "tool_calls": 9,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 176160,
+          "wall_seconds": 25.99,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q781",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 9,
+          "tool_calls": 8,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 143694,
+          "wall_seconds": 32.87,
+          "timed_out": false
+        }
       ]
     }
   },
   "v1-inkling-prime": {
     "run_name": "v1-inkling-prime",
-    "timestamp_utc": "2026-12-15T00:30:40.650663+00:00",
+    "timestamp_utc": "2026-12-15T23:42:59.334931+00:00",
     "provider": "modal-inkling",
     "model": "inkling-prime-v1",
     "thinking": null,
@@ -658,6 +804,20 @@
         "wall_p50_s": 32.3,
         "wall_mean_s": 53.0,
         "timeouts": 0
+      },
+      "browsecomp_plus": {
+        "n": 10,
+        "score_pct": 80.0,
+        "exact_pct": 80.0,
+        "t1_unk_pct": 0.0,
+        "tool_err_pct": 0.0,
+        "avg_turns": 21.6,
+        "avg_subagent_calls": 0.0,
+        "subagent_used_pct": 0.0,
+        "avg_tokens": 978099,
+        "wall_p50_s": 38.4,
+        "wall_mean_s": 108.6,
+        "timeouts": 1
       }
     },
     "per_task": {
@@ -1186,6 +1346,138 @@
           "subagent_calls": 0,
           "total_tokens": 1173637,
           "wall_seconds": 186.92,
+          "timed_out": false
+        }
+      ],
+      "browsecomp_plus": [
+        {
+          "task_id": "bcplus_100d_q769",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 15,
+          "tool_calls": 14,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 272655,
+          "wall_seconds": 42.28,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q770",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 9,
+          "tool_calls": 8,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 189383,
+          "wall_seconds": 35.81,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q771",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 9,
+          "tool_calls": 8,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 141084,
+          "wall_seconds": 27.56,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q772",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 10,
+          "tool_calls": 9,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 159905,
+          "wall_seconds": 21.5,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q773",
+          "score": 0.0,
+          "exact_match": 0.0,
+          "turns": 83,
+          "tool_calls": 82,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 4974783,
+          "wall_seconds": 370.49,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q774",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 11,
+          "tool_calls": 10,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 245803,
+          "wall_seconds": 40.9,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q775",
+          "score": 0.0,
+          "exact_match": 0.0,
+          "turns": 46,
+          "tool_calls": 46,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 2942372,
+          "wall_seconds": 420.14,
+          "timed_out": true
+        },
+        {
+          "task_id": "bcplus_100d_q776",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 20,
+          "tool_calls": 19,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 662923,
+          "wall_seconds": 79.62,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q778",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 6,
+          "tool_calls": 5,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 88706,
+          "wall_seconds": 22.28,
+          "timed_out": false
+        },
+        {
+          "task_id": "bcplus_100d_q781",
+          "score": 1.0,
+          "exact_match": 1.0,
+          "turns": 7,
+          "tool_calls": 6,
+          "tool_errors": 0,
+          "turn1_unknown_tool": false,
+          "subagent_calls": 0,
+          "total_tokens": 103375,
+          "wall_seconds": 25.32,
           "timed_out": false
         }
       ]

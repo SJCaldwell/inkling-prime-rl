@@ -7,6 +7,7 @@ from collections import Counter
 import re
 import string
 from typing import Any
+import unicodedata
 
 from rlm_evals.types import EvalTask
 
@@ -18,7 +19,11 @@ _BOXED_RE = re.compile(r"\\boxed\{([^{}]+)\}")
 
 
 def _normalize_text(text: str) -> str:
-    s = text.lower().strip()
+    # Fold Unicode diacritics (e.g. "Rodríguez" -> "Rodriguez") before lowercasing
+    s = "".join(
+        ch for ch in unicodedata.normalize("NFKD", text) if unicodedata.category(ch) != "Mn"
+    )
+    s = s.lower().strip()
     s = s.replace("**", "").replace("`", "").replace('"', "").replace("'", "")
     s = _ARTICLES_RE.sub(" ", s)
     s = s.translate(str.maketrans({p: " " for p in string.punctuation}))

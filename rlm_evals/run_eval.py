@@ -150,6 +150,18 @@ async def _run_all(args: argparse.Namespace, run_name: str, out_dir: Path, all_t
     for row in rows:
         by_bench.setdefault(row["benchmark"], []).append(row)
 
+    summary_path = out_dir / "summary.json"
+    merged_benchmarks: dict[str, Any] = {}
+    if args.resume and summary_path.exists():
+        try:
+            prev = json.loads(summary_path.read_text(encoding="utf-8"))
+            if isinstance(prev.get("benchmarks"), dict):
+                merged_benchmarks.update(prev["benchmarks"])
+        except json.JSONDecodeError:
+            pass
+    for b, b_rows in by_bench.items():
+        merged_benchmarks[b] = _summarize_benchmark(b_rows)
+
     summary = {
         "run_name": run_name,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -157,9 +169,9 @@ async def _run_all(args: argparse.Namespace, run_name: str, out_dir: Path, all_t
         "model": args.model,
         "thinking": args.thinking,
         "limit": args.limit,
-        "benchmarks": {b: _summarize_benchmark(b_rows) for b, b_rows in by_bench.items()},
+        "benchmarks": merged_benchmarks,
     }
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print("\n" + "=" * 96)
     print(f"RUN SUMMARY: {run_name}  ({args.provider} / {args.model})")

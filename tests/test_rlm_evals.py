@@ -125,6 +125,8 @@ def test_codeqa_and_browsecomp_scorers(tmp_path: Path) -> None:
     assert (tmp_path / "documents_index.json").exists()
     assert score_task(bc, "ANSWER: Marie Curie")[:2] == (1.0, 1.0)
     assert score_task(bc, "ANSWER: The physicist Marie Curie won the prize.")[:2] == (1.0, 0.0)
+    bc_acc = EvalTask(benchmark="browsecomp_plus", task_id="bc2", question="q", gold="Laura Lojo-Rodriguez")
+    assert score_task(bc_acc, "ANSWER: Laura Lojo-Rodríguez")[:2] == (1.0, 1.0)
 
 
 def test_parse_prime_json_stream_telemetry() -> None:
