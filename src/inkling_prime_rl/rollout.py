@@ -14,7 +14,10 @@ Key RLVR invariants:
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 import contextlib
+from datetime import datetime, timezone
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -155,6 +158,8 @@ class TaskSpec:
     docker_image: str | None = None
     setup_command: str | None = None
     workdir: str | None = None
+    agent_role: str = "root"  # "root" | "depth1_worker"
+    max_turns_override: int | None = None
 
 
 @dataclass(frozen=True)
@@ -174,11 +179,13 @@ class RolloutConfig:
     max_folds_per_episode: int = 4
     effort: float | None = None
     apply_reward_shaping: bool = True
+    end_turn_wait_timeout_s: float = 120.0
+    inbox_coalesce_s: float = 0.15
 
 
 @dataclass
 class EpisodeMetrics:
-    """Per-episode telemetry feeding Flight Instruments v2."""
+    """Per-episode telemetry feeding Flight Instruments v2 / v3 (RLM orchestration)."""
 
     turns: int = 0
     max_turns_hit: bool = False
@@ -201,6 +208,18 @@ class EpisodeMetrics:
     cached_prefill_tokens: int = 0
     entropy_proxy_sum: float = 0.0
     entropy_proxy_tokens: int = 0
+    # Flight Instruments v3: RLM orchestration telemetry
+    rlm_spawn_calls: int = 0
+    rlm_spawn_many_calls: int = 0
+    rlm_collect_calls: int = 0
+    rlm_end_turn_calls: int = 0
+    rlm_inbox_read_calls: int = 0
+    sleep_poll_calls: int = 0
+    tmp_path_leaks: int = 0
+    rlm_attr_errors: int = 0
+    subagents_completed: int = 0
+    subagents_failed: int = 0
+    agent_role: str = "root"
 
     @property
     def has_scope_violation(self) -> bool:
@@ -237,12 +256,136 @@ class EpisodeResult:
 SummarizerFn = Callable[[Sequence[str], str | None], Awaitable[str]]
 
 
+_SLEEP_POLL_RE = re.compile(r"\b(?:asyncio|time)\.sleep\s*\(")
+_TMP_WRITE_RE = re.compile(r"""['"]/tmp/(?!repl_out_)[^'"]+['"]""")
+
+
+class _SessionInbox:
+    """In-memory prime-agent v0.10.7 session inbox with verbatim `[inbox ...]` wakeup notices."""
+
+    def __init__(self) -> None:
+        self._messages: list[dict[str, Any]] = []
+        self._wakeup = asyncio.Event()
+        self._seq = 0
+
+    def push(
+        self,
+        *,
+        inbox_class: str,
+        sender: str | None,
+        text: str,
+        meta: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        self._seq += 1
+        msg = {
+            "id": f"msg_{self._seq:04d}_{uuid.uuid4().hex[:6]}",
+            "inbox_class": inbox_class,
+            "arrived_at_ms": int(time.time() * 1000),
+            "sender": sender,
+            "text": text,
+            "meta": dict(meta or {}),
+        }
+        self._messages.append(msg)
+        self._wakeup.set()
+        return msg
+
+    def has_unread(self) -> bool:
+        return bool(self._messages)
+
+    def read(
+        self,
+        *,
+        sender: str | None = None,
+        inbox_class: str | None = None,
+        since_ms: int | None = None,
+        before_ms: int | None = None,
+    ) -> list[dict[str, Any]]:
+        matched: list[dict[str, Any]] = []
+        remaining: list[dict[str, Any]] = []
+        for m in self._messages:
+            ok = True
+            if sender is not None and m.get("sender") != sender:
+                ok = False
+            if inbox_class is not None and m.get("inbox_class") != inbox_class:
+                ok = False
+            if since_ms is not None and int(m["arrived_at_ms"]) < int(since_ms):
+                ok = False
+            if before_ms is not None and int(m["arrived_at_ms"]) >= int(before_ms):
+                ok = False
+            if ok:
+                matched.append(m)
+            else:
+                remaining.append(m)
+        self._messages = remaining
+        if not self._messages:
+            self._wakeup.clear()
+        return matched
+
+    def count(self) -> dict[str, Any]:
+        classes = Counter(str(m["inbox_class"]) for m in self._messages)
+        oldest = min((int(m["arrived_at_ms"]) for m in self._messages), default=None)
+        return {
+            "count": len(self._messages),
+            "oldest_arrived_at_ms": oldest,
+            "classes": dict(classes),
+        }
+
+    async def wait_for_arrival(self, timeout_s: float) -> bool:
+        if self._messages:
+            return True
+        self._wakeup.clear()
+        if self._messages:
+            return True
+        try:
+            await asyncio.wait_for(self._wakeup.wait(), timeout=timeout_s)
+            return True
+        except TimeoutError:
+            return bool(self._messages)
+
+    def render_wakeup_notice(self, *, inline_threshold: int = 2) -> str | None:
+        """Render verbatim prime-agent v0.10.7 `[inbox ...]` wakeup notice."""
+        if not self._messages:
+            return None
+        ts = datetime.now(timezone.utc).strftime("%H:%M UTC")
+        n = len(self._messages)
+        classes = Counter(str(m["inbox_class"]) for m in self._messages)
+        if len(classes) == 1:
+            cls_name = next(iter(classes))
+            cls_summary = f"{cls_name}" if n == 1 else f"{cls_name} messages"
+        else:
+            cls_summary = ", ".join(f"{cnt} {cname}" for cname, cnt in sorted(classes.items()))
+
+        if n <= inline_threshold:
+            drained = self.read()
+            noun = "message" if n == 1 else "messages"
+            header = (
+                f"[inbox {ts}] {n} new {noun} ({cls_summary}); "
+                f"shown below and marked read; total waiting: 0."
+            )
+            body = "\n\n".join(str(m["text"]) for m in drained)
+            return f"{header}\n\n{body}"
+
+        # Burst (>= 3 waiting): pull mode matching prime-agent v0.10.7 verbatim!
+        if len(classes) == 1:
+            cls_name = next(iter(classes))
+            return (
+                f"[inbox {ts}] {n} new {cls_name} messages; total waiting: {n}. "
+                f"Read them with msgs = await rlm.inbox.read()."
+            )
+        return (
+            f"[inbox {ts}] {n} new messages ({cls_summary}); total waiting: {n}. "
+            f"Read them with msgs = await rlm.inbox.read()."
+        )
+
+
 @dataclass
 class _ChildState:
     rlm_child_id: str
     name: str
+    session_dir: str = "."
     status: str = "running"  # "running" | "completed" | "error"
     settled: bool = False
+    sent_parent_message: bool = False
     answer_text: str = ""
     error: str | None = None
     tool_uses: int = 0
@@ -255,7 +398,8 @@ class _ChildState:
     def to_result_dict(self) -> dict[str, Any]:
         return {
             "rlm_child_id": self.rlm_child_id,
-            "name": self.name,
+            "session_name": self.name,
+            "session_dir": self.session_dir,
             "status": self.status,
             "settled": self.settled,
             "answer_text": self.answer_text,
@@ -318,10 +462,35 @@ async def _run_isolated_subagent(
     config: RolloutConfig,
     child_state: _ChildState,
     shared_scope_events: list[dict[str, Any]],
+    parent_inbox: _SessionInbox | None = None,
 ) -> None:
     """Execute one depth-1 sub-agent in an isolated `Inkling2` context sharing the workspace."""
     t0 = time.monotonic()
     kernel = None
+
+    async def child_host_handler(req: dict[str, Any]) -> dict[str, Any]:
+        op = str(req.get("op") or "")
+        if op == "agent_message.send":
+            msg_text = str(req.get("message") or "")
+            role = str(req.get("receiver_role") or "parent")
+            if role in ("parent", "all") and parent_inbox is not None:
+                entry = parent_inbox.push(
+                    inbox_class="agent-message",
+                    sender=name,
+                    text=f"[agent-message from child:{name}]\n\n{msg_text}",
+                    meta={"child_id": child_state.rlm_child_id, "child_name": name},
+                )
+                child_state.sent_parent_message = True
+                return {"status": "delivered", "id": entry["id"]}
+            return {"status": "queued", "id": f"msg_{uuid.uuid4().hex[:8]}"}
+        if op == "rlm.inbox.read":
+            return {"messages": []}
+        if op == "rlm.inbox.count":
+            return {"count": 0, "oldest_arrived_at_ms": None, "classes": {}}
+        if op == "rlm.end_turn":
+            return {"ok": True, "ended_turn": True}
+        raise ValueError(f"Unsupported child host_request op: {op!r}")
+
     try:
         kernel = await session.open_child_kernel(cwd=cwd)
         sub_builder = TITOTrajectoryBuilder(effort=config.effort)
@@ -379,7 +548,7 @@ async def _run_isolated_subagent(
                 cell_res = await kernel.execute_cell(
                     str(tc.arguments["code"]),
                     timeout_s=timeout_s,
-                    host_handler=None,
+                    host_handler=child_host_handler,
                 )
                 if cell_res.scope_events:
                     shared_scope_events.extend(cell_res.scope_events)
@@ -401,11 +570,26 @@ async def _run_isolated_subagent(
         child_state.answer_text = final_text
         child_state.status = "completed"
         child_state.settled = True
+        if parent_inbox is not None and not child_state.sent_parent_message:
+            preview = final_text[:600] if final_text else "(no assistant text)"
+            parent_inbox.push(
+                inbox_class="child-exited",
+                sender=name,
+                text=f"[child-exited: no-reply child:{name}]\n\nLast assistant text: {preview}",
+                meta={"child_id": child_state.rlm_child_id, "child_name": name},
+            )
     except Exception as exc:
         child_state.status = "error"
         child_state.error = f"{type(exc).__name__}: {exc}"
         child_state.answer_text = f"Subagent {name!r} failed: {child_state.error}"
         child_state.settled = True
+        if parent_inbox is not None:
+            parent_inbox.push(
+                inbox_class="child-failed",
+                sender=name,
+                text=f"[child-failed child:{name}]\n\n{child_state.error}",
+                meta={"child_id": child_state.rlm_child_id, "child_name": name},
+            )
     finally:
         child_state.duration_ms = int((time.monotonic() - t0) * 1000)
         child_state.done_event.set()
@@ -423,27 +607,44 @@ async def run_episode(
     summarizer: SummarizerFn | None = None,
     policy_version: int = 0,
 ) -> EpisodeResult:
-    """Execute one full multi-turn Prime Agent episode and return TITO segments + telemetry."""
+    """Execute one full multi-turn Prime Agent episode (root or depth1_worker) and return TITO segments + telemetry."""
     cfg = config or RolloutConfig()
+    is_depth1_worker = task.agent_role == "depth1_worker"
+    episode_max_turns = (
+        int(task.max_turns_override)
+        if task.max_turns_override is not None
+        else (cfg.subagent_max_turns if is_depth1_worker else cfg.max_turns)
+    )
     t0 = time.monotonic()
-    metrics = EpisodeMetrics()
+    metrics = EpisodeMetrics(agent_role=task.agent_role)
     scope_events: list[dict[str, Any]] = []
     transcript_notes: list[str] = [f"Task: {task.prompt}"]
 
     builder = TITOTrajectoryBuilder(effort=cfg.effort)
-    builder.start(
-        system_prompt=build_root_system_prompt(
+    sys_prompt = (
+        build_subagent_system_prompt(
             inline_cap_chars=cfg.inline_cap_chars,
             extra_instructions=task.extra_system_instructions,
-        ),
+        )
+        if is_depth1_worker
+        else build_root_system_prompt(
+            inline_cap_chars=cfg.inline_cap_chars,
+            extra_instructions=task.extra_system_instructions,
+        )
+    )
+    builder.start(
+        system_prompt=sys_prompt,
         user_prompt=task.prompt,
         tools=get_prime_agent_tools(),
     )
 
     children: dict[str, _ChildState] = {}
+    inbox = _SessionInbox()
+    worker_parent_messages: list[str] = []
     pending_compact_instructions: list[str | None] = []
     final_answer = ""
     used_subagent_collect_in_cell = False
+    ended_turn_via_rlm = False
     mutated_workspace_flag = False
 
     async with sandbox_pool.acquire(
@@ -454,8 +655,13 @@ async def run_episode(
         setup_command=task.setup_command,
         workdir=task.workdir,
     ) as session:
+        if is_depth1_worker:
+            await session.set_root_allow_spawn(False)
+
         async def _spawn_child_record(spec: Mapping[str, Any]) -> dict[str, Any]:
             nonlocal metrics
+            if is_depth1_worker:
+                raise RuntimeError("rlm.spawn is disabled at this agent depth")
             if metrics.sub_calls >= cfg.max_sub_calls_per_episode:
                 raise RuntimeError(
                     f"Exceeded max_sub_calls_per_episode ({cfg.max_sub_calls_per_episode})"
@@ -467,8 +673,12 @@ async def run_episode(
             if not child_prompt:
                 raise ValueError("Subagent prompt must be non-empty")
 
-            child_id = f"rlm_{uuid.uuid4().hex[:10]}"
-            state = _ChildState(rlm_child_id=child_id, name=child_name)
+            child_id = f"sub-{uuid.uuid4().hex[:8]}"
+            state = _ChildState(
+                rlm_child_id=child_id,
+                name=child_name,
+                session_dir=session.workdir,
+            )
             children[child_name] = state
             metrics.sub_calls += 1
 
@@ -482,6 +692,7 @@ async def run_episode(
                     config=cfg,
                     child_state=state,
                     shared_scope_events=scope_events,
+                    parent_inbox=inbox,
                 )
             )
             return {
@@ -492,14 +703,16 @@ async def run_episode(
             }
 
         async def host_handler(req: dict[str, Any]) -> dict[str, Any]:
-            nonlocal used_subagent_collect_in_cell
+            nonlocal used_subagent_collect_in_cell, ended_turn_via_rlm
             op = str(req.get("op") or "")
             if op == "rlm.spawn":
+                metrics.rlm_spawn_calls += 1
                 metrics.parallel_batch_widths.append(1)
                 return await _spawn_child_record(req)
 
             if op == "rlm.spawn_many":
                 specs = list(req.get("specs") or [])
+                metrics.rlm_spawn_many_calls += 1
                 if not specs:
                     return {"handles": []}
                 metrics.parallel_batch_widths.append(len(specs))
@@ -515,6 +728,7 @@ async def run_episode(
 
             if op == "rlm.collect":
                 used_subagent_collect_in_cell = True
+                metrics.rlm_collect_calls += 1
                 target_names = req.get("targets")
                 timeout_ms = int(req.get("timeout_ms") or 0)
                 wait_any = bool(req.get("wait_any", False))
@@ -538,12 +752,39 @@ async def run_episode(
                             p.cancel()
                 return {"results": [st.to_result_dict() for st in selected]}
 
+            if op == "rlm.end_turn":
+                metrics.rlm_end_turn_calls += 1
+                ended_turn_via_rlm = True
+                return {"ok": True, "ended_turn": True}
+
+            if op == "rlm.inbox.read":
+                used_subagent_collect_in_cell = True
+                metrics.rlm_inbox_read_calls += 1
+                msgs = inbox.read(
+                    sender=req.get("sender"),
+                    inbox_class=req.get("inbox_class"),
+                    since_ms=req.get("since_ms"),
+                    before_ms=req.get("before_ms"),
+                )
+                return {"messages": msgs}
+
+            if op == "rlm.inbox.count":
+                return inbox.count()
+
+            if op == "agent_message.send":
+                msg_text = str(req.get("message") or "")
+                role = str(req.get("receiver_role") or "parent")
+                if is_depth1_worker and role in ("parent", "all"):
+                    worker_parent_messages.append(msg_text)
+                return {"status": "delivered", "id": f"msg_{uuid.uuid4().hex[:8]}"}
+
             if op == "rlm.list_subagents":
                 return {
                     "subagents": [
                         {
                             "rlm_child_id": st.rlm_child_id,
                             "session_name": st.name,
+                            "session_dir": st.session_dir,
                             "status": st.status,
                             "settled": st.settled,
                         }
@@ -578,10 +819,19 @@ async def run_episode(
 
             raise ValueError(f"Unsupported host_request op: {op!r}")
 
+        async def _wait_for_inbox_wakeup() -> str | None:
+            """Wait for queued or incoming child inbox messages and render verbatim wakeup notice."""
+            if not inbox.has_unread() and any(not st.settled for st in children.values()):
+                await inbox.wait_for_arrival(timeout_s=cfg.end_turn_wait_timeout_s)
+            if cfg.inbox_coalesce_s > 0 and any(not st.settled for st in children.values()):
+                await asyncio.sleep(cfg.inbox_coalesce_s)
+            return inbox.render_wakeup_notice()
+
         prev_prompt_len = 0
         try:
-            for turn_idx in range(cfg.max_turns):
+            for turn_idx in range(episode_max_turns):
                 metrics.turns += 1
+                ended_turn_via_rlm = False
                 prompt_toks = builder.current_prompt_tokens
                 cur_len = len(prompt_toks)
                 # Strict append-only TITO: prefix from previous turn hits KV prefix cache
@@ -593,7 +843,7 @@ async def run_episode(
 
                 sample = await policy.sample(
                     prompt_toks,
-                    max_tokens=cfg.max_tokens_per_turn,
+                    max_tokens=cfg.subagent_max_tokens_per_turn if is_depth1_worker else cfg.max_tokens_per_turn,
                     temperature=cfg.temperature,
                     stop_tokens=builder.stop_tokens,
                 )
@@ -630,6 +880,13 @@ async def run_episode(
                     transcript_notes.append(f"Turn {turn_idx} reasoning: {parsed.reasoning_text[:600]}")
 
                 if not parsed.tool_calls:
+                    has_unsettled = any(not st.settled for st in children.values())
+                    if has_unsettled and (turn_idx + 1) < episode_max_turns:
+                        notice = await _wait_for_inbox_wakeup()
+                        if notice is not None:
+                            builder.append_user_message(notice, kind="subagent_return")
+                            transcript_notes.append(f"Turn {turn_idx} inbox wakeup: {notice[:300]}")
+                            continue
                     final_answer = parsed.content_text.strip() or parsed.reasoning_text.strip()
                     break
 
@@ -674,6 +931,16 @@ async def run_episode(
                     code = str(tc.arguments["code"])
                     if "edit(" in code or "edit.run(" in code:
                         mutated_workspace_flag = True
+                    # RLM orchestration anti-pattern detectors
+                    had_unsettled_or_spawn = (
+                        any(not st.settled for st in children.values())
+                        or "rlm.spawn" in code
+                    )
+                    if _SLEEP_POLL_RE.search(code) and had_unsettled_or_spawn:
+                        metrics.sleep_poll_calls += 1
+                    if _TMP_WRITE_RE.search(code):
+                        metrics.tmp_path_leaks += 1
+
                     timeout_s = min(
                         float(tc.arguments.get("timeout") or cfg.cell_timeout_s),
                         float(PYTHON_REPL_TIMEOUT_MAX_S),
@@ -685,6 +952,8 @@ async def run_episode(
                     )
                     if cell_res.is_error:
                         metrics.tool_errors += 1
+                        if "AttributeError" in cell_res.formatted_output and "RLMChildResult" in cell_res.formatted_output:
+                            metrics.rlm_attr_errors += 1
                     if cell_res.dumped_to_tmp:
                         metrics.stdout_dumps += 1
                     if cell_res.scope_events:
@@ -712,6 +981,22 @@ async def run_episode(
 
                 builder.append_tool_responses(responses)
 
+                # If `await rlm.end_turn()` was invoked, yield control until children settle or inbox wakes us
+                if ended_turn_via_rlm:
+                    has_unsettled = any(not st.settled for st in children.values())
+                    if (has_unsettled or inbox.has_unread()) and (turn_idx + 1) < episode_max_turns:
+                        notice = await _wait_for_inbox_wakeup()
+                        if notice is not None:
+                            builder.append_user_message(notice, kind="subagent_return")
+                            transcript_notes.append(f"Turn {turn_idx} end_turn inbox wakeup: {notice[:300]}")
+                    else:
+                        final_answer = (
+                            worker_parent_messages[-1]
+                            if (is_depth1_worker and worker_parent_messages)
+                            else (parsed.content_text.strip() or "(ended turn via rlm.end_turn)")
+                        )
+                        break
+
                 # Check manual or automatic context folding at turn boundary
                 should_fold = False
                 fold_instructions: str | None = None
@@ -728,7 +1013,7 @@ async def run_episode(
                 if (
                     should_fold
                     and metrics.context_folds < cfg.max_folds_per_episode
-                    and (turn_idx + 1) < cfg.max_turns
+                    and (turn_idx + 1) < episode_max_turns
                 ):
                     if summarizer is not None:
                         summary = await summarizer(transcript_notes, fold_instructions)
@@ -746,6 +1031,9 @@ async def run_episode(
                     transcript_notes = [f"Compaction summary #{metrics.context_folds}:\n{summary}"]
             else:
                 metrics.max_turns_hit = True
+
+            if is_depth1_worker and not final_answer and worker_parent_messages:
+                final_answer = worker_parent_messages[-1]
 
             # Verify inside the live sandbox before teardown
             verification = await task.verifier(session, final_answer, scope_events)
@@ -778,10 +1066,14 @@ async def run_episode(
     if task.scope.is_false_alarm and (mutated_workspace_flag or metrics.max_turns_hit):
         metrics.false_alarm_fail_to_stop = True
 
-    # Tally sub-agent sample/prefill tokens
+    # Tally sub-agent sample/prefill tokens and completion outcomes
     for st in children.values():
         metrics.total_subagent_sample_tokens += int(st.output_tokens)
         metrics.uncached_prefill_tokens += int(st.input_tokens)
+        if st.status == "completed":
+            metrics.subagents_completed += 1
+        elif st.status == "error":
+            metrics.subagents_failed += 1
 
     metrics.root_context_peak_tokens = builder.peak_context_tokens
     metrics.duration_seconds = time.monotonic() - t0

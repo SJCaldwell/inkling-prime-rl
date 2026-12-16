@@ -102,8 +102,8 @@ class ScriptedInklingPolicy:
         stop_tokens: Sequence[int],
     ) -> PolicySample:
         del max_tokens, temperature, stop_tokens
-        decoded = self._renderer.tokenizer.decode(list(prompt_tokens[:800]))
-        if "# prime-agent subagent" in decoded:
+        decoded = self._renderer.tokenizer.decode(list(prompt_tokens))
+        if "# prime-agent subagent" in decoded or "Recursive agent depth: 1" in decoded:
             if self._sub_idx >= len(self._sub_turns):
                 raise AssertionError("ScriptedInklingPolicy ran out of subagent turns")
             toks = list(self._sub_turns[self._sub_idx])

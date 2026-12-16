@@ -272,13 +272,25 @@ class RLMSpawnHandle:
 
 
 @dataclass
+class RLMSubagent:
+    rlm_child_id: str
+    session_name: str
+    session_dir: pathlib.Path
+    status: str
+    settled: bool = False
+    active_session_id: str | None = None
+    session_id: str | None = None
+
+
+@dataclass
 class RLMChildResult:
     rlm_child_id: str
-    name: str
+    session_name: str
     status: str
     settled: bool
     answer_text: str
     answer_preview: str
+    session_dir: pathlib.Path = pathlib.Path(".")
     error: str | None = None
     tool_uses: int | None = None
     duration_ms: int | None = None
@@ -286,12 +298,113 @@ class RLMChildResult:
     output_tokens: int | None = None
 
 
+@dataclass
+class RLMInboxMessage:
+    id: str
+    inbox_class: str
+    arrived_at_ms: int
+    sender: str | None
+    text: str
+    meta: dict[str, Any]
+
+
+@dataclass
+class RLMInboxCount:
+    count: int
+    oldest_arrived_at_ms: int | None
+    classes: dict[str, int]
+
+
+class _RLMInboxNamespace:
+    """Programmatic `rlm.inbox.*` bridge matching prime-agent's agent inbox API."""
+
+    def __init__(self, host_request_fn: Any) -> None:
+        self._host_request = host_request_fn
+
+    async def read(
+        self,
+        sender: str | None = None,
+        inbox_class: str | None = None,
+        since_ms: int | None = None,
+        before_ms: int | None = None,
+    ) -> list[RLMInboxMessage]:
+        resp = await self._host_request(
+            {
+                "op": "rlm.inbox.read",
+                "sender": sender,
+                "inbox_class": inbox_class,
+                "since_ms": since_ms,
+                "before_ms": before_ms,
+            }
+        )
+        return [
+            RLMInboxMessage(
+                id=str(m["id"]),
+                inbox_class=str(m["inbox_class"]),
+                arrived_at_ms=int(m["arrived_at_ms"]),
+                sender=m.get("sender"),
+                text=str(m.get("text", "")),
+                meta=dict(m.get("meta") or {}),
+            )
+            for m in resp.get("messages", [])
+        ]
+
+    async def count(self) -> RLMInboxCount:
+        resp = await self._host_request({"op": "rlm.inbox.count"})
+        oldest = resp.get("oldest_arrived_at_ms")
+        return RLMInboxCount(
+            count=int(resp.get("count", 0)),
+            oldest_arrived_at_ms=int(oldest) if oldest is not None else None,
+            classes={str(k): int(v) for k, v in (resp.get("classes") or {}).items()},
+        )
+
+
+class _AgentMessageNamespace:
+    """Programmatic `agent_message.*` bridge for parent/child/sibling messaging."""
+
+    def __init__(self, host_request_fn: Any) -> None:
+        self._host_request = host_request_fn
+
+    async def send(
+        self,
+        message: str,
+        broadcast_message: str | None = None,
+        *,
+        receiver_role: str | None = None,
+        receiver_name: str | None = None,
+    ) -> dict[str, Any]:
+        # Support `agent_message.send("all", text)` broadcast shorthand per core.md
+        if broadcast_message is not None and message == "all":
+            return await self._host_request(
+                {
+                    "op": "agent_message.send",
+                    "message": str(broadcast_message),
+                    "receiver_role": "all",
+                    "receiver_name": None,
+                }
+            )
+        role = receiver_role or "parent"
+        return await self._host_request(
+            {
+                "op": "agent_message.send",
+                "message": str(message),
+                "receiver_role": str(role),
+                "receiver_name": receiver_name,
+            }
+        )
+
+
 class _RLMNamespace:
-    """Programmatic `rlm.*` bridge matching prime-agent's subagent API."""
+    """Programmatic `rlm.*` bridge matching prime-agent's subagent & inbox API."""
 
     def __init__(self, host_request_fn: Any, allow_spawn: bool = True) -> None:
         self._host_request = host_request_fn
         self._allow_spawn = allow_spawn
+        self.inbox = _RLMInboxNamespace(host_request_fn)
+
+    async def end_turn(self) -> dict[str, Any]:
+        """Sanctioned terminal call: yield control to harness while background children run."""
+        return await self._host_request({"op": "rlm.end_turn"})
 
     async def spawn(
         self,
@@ -352,15 +465,18 @@ class _RLMNamespace:
         self,
         targets: Any = None,
         *,
-        timeout_ms: int = 30_000,
+        timeout_ms: int = 0,
         wait_any: bool = False,
     ) -> list[RLMChildResult]:
         target_names: list[str] | None = None
         if targets is not None:
-            if isinstance(targets, (str, RLMSpawnHandle)):
+            if isinstance(targets, (str, RLMSpawnHandle, RLMSubagent)):
                 targets = [targets]
             target_names = [
-                t.name if isinstance(t, RLMSpawnHandle) else str(t) for t in targets
+                t.name
+                if isinstance(t, RLMSpawnHandle)
+                else (t.session_name if isinstance(t, RLMSubagent) else str(t))
+                for t in targets
             ]
         resp = await self._host_request(
             {
@@ -373,7 +489,8 @@ class _RLMNamespace:
         return [
             RLMChildResult(
                 rlm_child_id=str(r["rlm_child_id"]),
-                name=str(r["name"]),
+                session_name=str(r.get("session_name") or r.get("name", "")),
+                session_dir=pathlib.Path(r.get("session_dir", ".")),
                 status=str(r["status"]),
                 settled=bool(r.get("settled", True)),
                 answer_text=str(r.get("answer_text", "")),
@@ -387,12 +504,28 @@ class _RLMNamespace:
             for r in resp.get("results", [])
         ]
 
-    async def list_subagents(self) -> list[dict[str, Any]]:
+    async def list_subagents(self) -> list[RLMSubagent]:
         resp = await self._host_request({"op": "rlm.list_subagents"})
-        return list(resp.get("subagents", []))
+        return [
+            RLMSubagent(
+                rlm_child_id=str(s["rlm_child_id"]),
+                session_name=str(s.get("session_name") or s.get("name", "")),
+                session_dir=pathlib.Path(s.get("session_dir", ".")),
+                status=str(s["status"]),
+                settled=bool(s.get("settled", False)),
+                active_session_id=s.get("active_session_id"),
+                session_id=s.get("session_id"),
+            )
+            for s in resp.get("subagents", [])
+        ]
 
-    async def delete_subagent(self, target: str | RLMSpawnHandle) -> dict[str, Any]:
-        name = target.name if isinstance(target, RLMSpawnHandle) else str(target)
+    async def delete_subagent(self, target: str | RLMSpawnHandle | RLMSubagent) -> dict[str, Any]:
+        if isinstance(target, RLMSpawnHandle):
+            name = target.name
+        elif isinstance(target, RLMSubagent):
+            name = target.session_name
+        else:
+            name = str(target)
         return await self._host_request({"op": "rlm.delete_subagent", "target": name})
 
 
@@ -471,6 +604,7 @@ class _ReplKernel:
         edit_tool = _EditTool(self.workdir, self.scope_guard, self._raw_open)
         rlm_ns = _RLMNamespace(self.host_request, allow_spawn=self.allow_spawn)
         compact_ns = _CompactNamespace(self.host_request)
+        agent_msg_ns = _AgentMessageNamespace(self.host_request)
 
         self.namespace.update(
             {
@@ -478,11 +612,15 @@ class _ReplKernel:
                 "edit": edit_tool,
                 "rlm": rlm_ns,
                 "compact": compact_ns,
+                "agent_message": agent_msg_ns,
                 "asyncio": asyncio,
                 "BashHandle": BashHandle,
                 "BashResult": BashResult,
                 "RLMSpawnHandle": RLMSpawnHandle,
+                "RLMSubagent": RLMSubagent,
                 "RLMChildResult": RLMChildResult,
+                "RLMInboxMessage": RLMInboxMessage,
+                "RLMInboxCount": RLMInboxCount,
             }
         )
 
@@ -704,13 +842,17 @@ class _ReplKernel:
                 skip = {
                     "rlm",
                     "compact",
+                    "agent_message",
                     "bash",
                     "edit",
                     "asyncio",
                     "BashHandle",
                     "BashResult",
                     "RLMSpawnHandle",
+                    "RLMSubagent",
                     "RLMChildResult",
+                    "RLMInboxMessage",
+                    "RLMInboxCount",
                 }
                 names = sorted(
                     k for k in self.namespace if not k.startswith("_") and k not in skip

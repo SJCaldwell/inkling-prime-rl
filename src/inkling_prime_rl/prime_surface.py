@@ -77,16 +77,38 @@ def get_prime_agent_tools() -> list[dict[str, Any]]:
     return [PYTHON_REPL_TOOL_SCHEMA]
 
 
+_ROOT_SESSION_ROLE_TAIL = (
+    "Recursive agent depth: 0 (root)\n"
+    "This session has an agent inbox: bash completions, agent messages, child exits, heartbeats, "
+    "and factory milestones wait in it, and a short `[inbox …]` notice announces new ones. "
+    "When the notice says messages are waiting, read them with `msgs = await rlm.inbox.read()`. "
+    "Your own `bash-done` messages need no reply; when nothing else needs action, end the turn silently.\n"
+    "Waits inside a cell are fine with `await asyncio.sleep(...)` or by awaiting a handle, "
+    "or yield cleanly with `await rlm.end_turn()` so background children keep running and wake "
+    "you when their `[inbox …]` notices arrive."
+)
+
+_DEPTH1_SESSION_ROLE_TAIL = (
+    "Recursive agent depth: 1 (subagent; spawning further subagents is disabled at this depth).\n"
+    "You are executing a focused subtask in the shared workspace assigned by your parent orchestrator. "
+    "Write any requested structured output files to the cwd-relative paths given in your prompt, "
+    "verify completeness before finishing, optionally notify your parent via "
+    "`await agent_message.send(..., receiver_role='parent')`, and finish with a concise final response "
+    "and no tool call."
+)
+
+
 def build_root_system_prompt(
     *,
     inline_cap_chars: int = DEFAULT_INLINE_OUTPUT_CAP_CHARS,
     extra_instructions: str | None = None,
     verbatim: bool = True,
 ) -> str:
-    """Build the Root prime-agent system prompt (verbatim `core.md` + `usage.md` by default)."""
+    """Build the Root prime-agent system prompt (verbatim `core.md` + `usage.md` + session-role)."""
     if verbatim:
         base = (
             f"{_load_verbatim_prompt_layers()}\n\n"
+            f"{_ROOT_SESSION_ROLE_TAIL}\n\n"
             f"## Runtime Environment\n"
             f"- Inline `python_repl` output is capped at ~{inline_cap_chars:,} characters; "
             f"larger outputs are automatically dumped in full to `/tmp/repl_out_<cell_id>.txt` "
@@ -108,18 +130,29 @@ def build_root_system_prompt(
 def build_subagent_system_prompt(
     *,
     inline_cap_chars: int = DEFAULT_INLINE_OUTPUT_CAP_CHARS,
+    extra_instructions: str | None = None,
+    verbatim: bool = True,
 ) -> str:
-    """Build the isolated child subagent system prompt (depth-1, no recursive spawning)."""
-    return f"""# prime-agent subagent
-
-You are an isolated child subagent executing a focused subtask in a shared workspace.
-You have one tool: `python_repl` (persistent CPython REPL with top-level `await`).
-Available programmatic tools inside `python_repl`:
-- `res = await bash('cmd')` -> `BashResult(exit_code, output, duration)`
-- `await edit(path=..., old_str=..., new_str=...)`
-Inline output is capped at ~{inline_cap_chars:,} chars (full output saved to `/tmp/repl_out_*.txt`).
-Subagents at this depth cannot spawn further subagents.
-Be thorough, verify your findings, and return a concise, self-contained final answer with no tool call."""
+    """Build the depth-1 subagent system prompt matching real `prime-agent` verbatim."""
+    if verbatim:
+        base = (
+            f"{_load_verbatim_prompt_layers()}\n\n"
+            f"{_DEPTH1_SESSION_ROLE_TAIL}\n\n"
+            f"## Runtime Environment\n"
+            f"- Inline `python_repl` output is capped at ~{inline_cap_chars:,} characters; "
+            f"larger outputs are automatically dumped in full to `/tmp/repl_out_<cell_id>.txt`."
+        )
+    else:
+        base = (
+            "# prime-agent subagent\n\n"
+            "You are an isolated child subagent executing a focused subtask in a shared workspace.\n"
+            "You have one tool: `python_repl` (persistent CPython REPL with top-level `await`).\n"
+            f"Inline output is capped at ~{inline_cap_chars:,} chars.\n"
+            "Subagents at this depth cannot spawn further subagents."
+        )
+    if extra_instructions:
+        return f"{base}\n\n## Additional Instructions\n{extra_instructions.strip()}"
+    return base
 
 
 def cap_inline_output(

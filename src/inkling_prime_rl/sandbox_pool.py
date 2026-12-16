@@ -329,6 +329,16 @@ class SandboxSession(ABC):
             raise RuntimeError("SandboxSession has not been started")
         return await self._root_kernel.list_names()
 
+    async def set_root_allow_spawn(self, allow_spawn: bool) -> None:
+        """Toggle `rlm.spawn` / `rlm.spawn_many` permission on the root REPL kernel."""
+        if self._root_kernel is None:
+            raise RuntimeError("SandboxSession has not been started")
+        await self._root_kernel.configure(
+            inline_cap_chars=self.inline_cap_chars,
+            allow_spawn=bool(allow_spawn),
+            scope=self.scope,
+        )
+
     async def open_child_kernel(self, cwd: str | None = None) -> _KernelConnection:
         """Open a fresh depth-1 REPL kernel sharing this sandbox's workspace."""
         target_cwd = self.workdir

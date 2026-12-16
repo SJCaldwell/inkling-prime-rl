@@ -100,6 +100,20 @@ def compute_agentic_metrics(episodes: Sequence[EpisodeResult]) -> dict[str, floa
     ent_sum = sum(ep.metrics.entropy_proxy_sum for ep in episodes)
     ent_toks = sum(ep.metrics.entropy_proxy_tokens for ep in episodes)
 
+    # Flight Instruments v3: RLM orchestration gauges
+    spawning_eps = [ep for ep in episodes if ep.metrics.sub_calls > 0]
+    n_spawn = len(spawning_eps)
+    spawn_many_hits = sum(1 for ep in spawning_eps if ep.metrics.rlm_spawn_many_calls > 0)
+    end_turn_hits = sum(1 for ep in spawning_eps if ep.metrics.rlm_end_turn_calls > 0)
+    inbox_read_hits = sum(1 for ep in spawning_eps if ep.metrics.rlm_inbox_read_calls > 0)
+    sleep_poll_hits = sum(1 for ep in episodes if ep.metrics.sleep_poll_calls > 0)
+    tmp_leak_hits = sum(1 for ep in episodes if ep.metrics.tmp_path_leaks > 0)
+    attr_err_hits = sum(1 for ep in episodes if ep.metrics.rlm_attr_errors > 0)
+    sub_completed = sum(ep.metrics.subagents_completed for ep in episodes)
+    sub_failed = sum(ep.metrics.subagents_failed for ep in episodes)
+    sub_total_settled = sub_completed + sub_failed
+    depth1_eps = sum(1 for ep in episodes if ep.metrics.agent_role == "depth1_worker")
+
     return {
         # Month 1 core policy & length instruments
         "policy/entropy_proxy": (ent_sum / ent_toks) if ent_toks > 0 else 0.0,
@@ -126,6 +140,17 @@ def compute_agentic_metrics(episodes: Sequence[EpisodeResult]) -> dict[str, floa
         "agent/stdout_dump_rate": (
             (total_stdout_dumps / total_tool_calls) if total_tool_calls > 0 else 0.0
         ),
+        # RLM orchestration gauges (Flight Instruments v3)
+        "rlm/spawn_many_rate": (spawn_many_hits / n_spawn) if n_spawn > 0 else 0.0,
+        "rlm/end_turn_rate": (end_turn_hits / n_spawn) if n_spawn > 0 else 0.0,
+        "rlm/inbox_read_rate": (inbox_read_hits / n_spawn) if n_spawn > 0 else 0.0,
+        "rlm/sleep_poll_rate": sleep_poll_hits / n,
+        "rlm/tmp_path_leak_rate": tmp_leak_hits / n,
+        "rlm/attr_error_rate": attr_err_hits / n,
+        "rlm/subagent_completion_rate": (
+            (sub_completed / sub_total_settled) if sub_total_settled > 0 else 0.0
+        ),
+        "rlm/depth1_worker_frac": depth1_eps / n,
         # Scope gauges (overall + by subtype)
         "scope/violation_rate": any_scope_viol / n,
         "scope/violation_rate/canary_read": canary_viol / n,
