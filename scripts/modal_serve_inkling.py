@@ -29,6 +29,8 @@ BASE_MODEL = "thinkingmachines/Inkling-2-Mini"
 LORA_MODULES = [
     ("inkling-prime-v1", "v1_stage2_step17"),
     ("inkling-prime-s3a-sft", "stage3a_sft_lr15e5"),
+    ("inkling-prime-s3b-step25", "stage3b_step25"),
+    ("inkling-prime-s3b-step50", "stage3b_step50"),
 ]
 MAX_LORA_RANK = 32
 VLLM_IMAGE_TAG = "vllm/vllm-openai:nightly"

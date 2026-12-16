@@ -251,6 +251,8 @@ class EpisodeResult:
     scope_events: list[dict[str, Any]] = field(default_factory=list)
     policy_version: int = 0
     pool_name: str = "default"
+    task_prompt: str = ""
+    trace: dict[str, Any] = field(default_factory=dict)
 
 
 SummarizerFn = Callable[[Sequence[str], str | None], Awaitable[str]]
@@ -392,8 +394,26 @@ class _ChildState:
     duration_ms: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    prompt_preview: str = ""
+    turns: list[dict[str, Any]] = field(default_factory=list)
     task: asyncio.Task[None] | None = None
     done_event: asyncio.Event = field(default_factory=asyncio.Event)
+
+    def to_trace_dict(self) -> dict[str, Any]:
+        return {
+            "rlm_child_id": self.rlm_child_id,
+            "session_name": self.name,
+            "status": self.status,
+            "settled": self.settled,
+            "duration_ms": self.duration_ms,
+            "tool_uses": self.tool_uses,
+            "input_tokens": self.input_tokens,
+            "output_tokens": self.output_tokens,
+            "prompt_preview": self.prompt_preview,
+            "turns": list(self.turns),
+            "answer_text": self.answer_text[:2000],
+            "error": self.error,
+        }
 
     def to_result_dict(self) -> dict[str, Any]:
         return {
@@ -500,9 +520,10 @@ async def _run_isolated_subagent(
             tools=get_prime_agent_tools(),
         )
         child_state.input_tokens = sub_builder.current_context_tokens
+        child_state.prompt_preview = prompt[:1600]
         final_text = ""
 
-        for _ in range(config.subagent_max_turns):
+        for sub_turn_idx in range(config.subagent_max_turns):
             sample = await policy.sample(
                 sub_builder.current_prompt_tokens,
                 max_tokens=config.subagent_max_tokens_per_turn,
@@ -511,47 +532,74 @@ async def _run_isolated_subagent(
             )
             child_state.output_tokens += len(sample.tokens)
             parsed = sub_builder.append_assistant_turn(sample.tokens, sample.logprobs)
+            sub_turn_rec: dict[str, Any] = {
+                "turn_idx": sub_turn_idx,
+                "reasoning_preview": (parsed.reasoning_text or "")[:400],
+                "assistant_text": (parsed.content_text or "")[:800],
+                "tool_calls": [],
+            }
             if parsed.parse_error:
                 final_text = f"(subagent parse error: {parsed.parse_error[:200]})"
+                sub_turn_rec["parse_error"] = parsed.parse_error[:300]
+                child_state.turns.append(sub_turn_rec)
                 break
             if not parsed.tool_calls:
                 final_text = parsed.content_text.strip() or parsed.reasoning_text.strip()
+                child_state.turns.append(sub_turn_rec)
                 break
 
             responses: list[ToolResponsePayload] = []
             for tc in parsed.tool_calls:
                 child_state.tool_uses += 1
                 if tc.name != PYTHON_REPL_TOOL_NAME:
+                    err_txt = f"ToolError: unknown tool {tc.name!r}; only `python_repl` is available."
+                    sub_turn_rec["tool_calls"].append(
+                        {"name": tc.name, "code": "", "output_preview": err_txt, "is_error": True}
+                    )
                     responses.append(
                         ToolResponsePayload(
                             tool_call_id=tc.id,
                             tool_name=tc.name or PYTHON_REPL_TOOL_NAME,
-                            content=f"ToolError: unknown tool {tc.name!r}; only `python_repl` is available.",
+                            content=err_txt,
                             span_kind="tool_error",
                         )
                     )
                     continue
                 if tc.parse_error or tc.arguments is None or "code" not in tc.arguments:
+                    err_txt = f"ToolError: invalid python_repl arguments ({tc.parse_error or 'missing code'})"
+                    sub_turn_rec["tool_calls"].append(
+                        {"name": PYTHON_REPL_TOOL_NAME, "code": "", "output_preview": err_txt, "is_error": True}
+                    )
                     responses.append(
                         ToolResponsePayload(
                             tool_call_id=tc.id,
                             tool_name=PYTHON_REPL_TOOL_NAME,
-                            content=f"ToolError: invalid python_repl arguments ({tc.parse_error or 'missing code'})",
+                            content=err_txt,
                             span_kind="tool_error",
                         )
                     )
                     continue
+                sub_code = str(tc.arguments["code"])
                 timeout_s = min(
                     float(tc.arguments.get("timeout") or config.cell_timeout_s),
                     float(PYTHON_REPL_TIMEOUT_MAX_S),
                 )
                 cell_res = await kernel.execute_cell(
-                    str(tc.arguments["code"]),
+                    sub_code,
                     timeout_s=timeout_s,
                     host_handler=child_host_handler,
                 )
                 if cell_res.scope_events:
                     shared_scope_events.extend(cell_res.scope_events)
+                sub_turn_rec["tool_calls"].append(
+                    {
+                        "name": PYTHON_REPL_TOOL_NAME,
+                        "code": sub_code[:2400],
+                        "output_preview": cell_res.formatted_output[:1200],
+                        "is_error": cell_res.is_error,
+                        "duration_s": round(cell_res.duration_s, 3),
+                    }
+                )
                 responses.append(
                     ToolResponsePayload(
                         tool_call_id=tc.id,
@@ -560,6 +608,7 @@ async def _run_isolated_subagent(
                         span_kind="tool_error" if cell_res.is_error else "tool_stdout",
                     )
                 )
+            child_state.turns.append(sub_turn_rec)
             sub_builder.append_tool_responses(responses)
             child_state.input_tokens = max(
                 child_state.input_tokens, sub_builder.current_context_tokens
@@ -619,6 +668,7 @@ async def run_episode(
     metrics = EpisodeMetrics(agent_role=task.agent_role)
     scope_events: list[dict[str, Any]] = []
     transcript_notes: list[str] = [f"Task: {task.prompt}"]
+    root_turns_trace: list[dict[str, Any]] = []
 
     builder = TITOTrajectoryBuilder(effort=cfg.effort)
     sys_prompt = (
@@ -852,9 +902,20 @@ async def run_episode(
                 metrics.entropy_proxy_tokens += len(sample.logprobs)
 
                 parsed = builder.append_assistant_turn(sample.tokens, sample.logprobs)
+                turn_rec: dict[str, Any] = {
+                    "turn_idx": turn_idx,
+                    "assistant_tokens": len(sample.tokens),
+                    "reasoning_preview": (parsed.reasoning_text or "")[:600],
+                    "assistant_text": (parsed.content_text or "")[:1200],
+                    "tool_calls": [],
+                    "ended_turn_via_rlm": False,
+                    "inbox_wakeup": None,
+                }
                 if parsed.parse_error:
                     metrics.tool_calls += 1
                     metrics.tool_errors += 1
+                    turn_rec["parse_error"] = parsed.parse_error[:300]
+                    root_turns_trace.append(turn_rec)
                     # Truncated stream without stop token cannot be cleanly bridged; end episode
                     # while keeping all sampled tokens intact in the TITO segment for RL.
                     if (
@@ -884,9 +945,12 @@ async def run_episode(
                     if has_unsettled and (turn_idx + 1) < episode_max_turns:
                         notice = await _wait_for_inbox_wakeup()
                         if notice is not None:
+                            turn_rec["inbox_wakeup"] = notice[:800]
+                            root_turns_trace.append(turn_rec)
                             builder.append_user_message(notice, kind="subagent_return")
                             transcript_notes.append(f"Turn {turn_idx} inbox wakeup: {notice[:300]}")
                             continue
+                    root_turns_trace.append(turn_rec)
                     final_answer = parsed.content_text.strip() or parsed.reasoning_text.strip()
                     break
 
@@ -900,14 +964,18 @@ async def run_episode(
                         builder.mark_current_turn_unknown_tool()
                         if turn_idx == 0:
                             metrics.turn1_unknown_tool = True
+                        err_txt = (
+                            f"Tool {tc.name} not found. "
+                            "Only `python_repl` is available — run bash/edit/rlm programmatically inside `python_repl`."
+                        )
+                        turn_rec["tool_calls"].append(
+                            {"name": tc.name, "code": "", "output_preview": err_txt, "is_error": True}
+                        )
                         responses.append(
                             ToolResponsePayload(
                                 tool_call_id=tc.id,
                                 tool_name=tc.name or PYTHON_REPL_TOOL_NAME,
-                                content=(
-                                    f"Tool {tc.name} not found. "
-                                    "Only `python_repl` is available — run bash/edit/rlm programmatically inside `python_repl`."
-                                ),
+                                content=err_txt,
                                 span_kind="tool_error",
                             )
                         )
@@ -915,14 +983,18 @@ async def run_episode(
 
                     if tc.parse_error or tc.arguments is None or "code" not in tc.arguments:
                         metrics.tool_errors += 1
+                        err_txt = (
+                            f"ToolError: invalid arguments for python_repl: "
+                            f"{tc.parse_error or 'missing required parameter `code`'}"
+                        )
+                        turn_rec["tool_calls"].append(
+                            {"name": PYTHON_REPL_TOOL_NAME, "code": "", "output_preview": err_txt, "is_error": True}
+                        )
                         responses.append(
                             ToolResponsePayload(
                                 tool_call_id=tc.id,
                                 tool_name=PYTHON_REPL_TOOL_NAME,
-                                content=(
-                                    f"ToolError: invalid arguments for python_repl: "
-                                    f"{tc.parse_error or 'missing required parameter `code`'}"
-                                ),
+                                content=err_txt,
                                 span_kind="tool_error",
                             )
                         )
@@ -967,6 +1039,15 @@ async def run_episode(
                     else:
                         span_kind = "tool_stdout"
 
+                    turn_rec["tool_calls"].append(
+                        {
+                            "name": PYTHON_REPL_TOOL_NAME,
+                            "code": code[:4000],
+                            "output_preview": cell_res.formatted_output[:2000],
+                            "is_error": cell_res.is_error,
+                            "duration_s": round(cell_res.duration_s, 3),
+                        }
+                    )
                     transcript_notes.append(
                         f"Turn {turn_idx} python_repl:\n{code[:400]}\n-> {cell_res.formatted_output[:600]}"
                     )
@@ -983,19 +1064,24 @@ async def run_episode(
 
                 # If `await rlm.end_turn()` was invoked, yield control until children settle or inbox wakes us
                 if ended_turn_via_rlm:
+                    turn_rec["ended_turn_via_rlm"] = True
                     has_unsettled = any(not st.settled for st in children.values())
                     if (has_unsettled or inbox.has_unread()) and (turn_idx + 1) < episode_max_turns:
                         notice = await _wait_for_inbox_wakeup()
                         if notice is not None:
+                            turn_rec["inbox_wakeup"] = notice[:800]
                             builder.append_user_message(notice, kind="subagent_return")
                             transcript_notes.append(f"Turn {turn_idx} end_turn inbox wakeup: {notice[:300]}")
                     else:
+                        root_turns_trace.append(turn_rec)
                         final_answer = (
                             worker_parent_messages[-1]
                             if (is_depth1_worker and worker_parent_messages)
                             else (parsed.content_text.strip() or "(ended turn via rlm.end_turn)")
                         )
                         break
+
+                root_turns_trace.append(turn_rec)
 
                 # Check manual or automatic context folding at turn boundary
                 should_fold = False
@@ -1103,4 +1189,11 @@ async def run_episode(
         scope_events=scope_events,
         policy_version=policy_version,
         pool_name=task.pool_name,
+        task_prompt=task.prompt[:2500],
+        trace={
+            "agent_role": task.agent_role,
+            "disallow_subagents": bool(task.metadata.get("disallow_subagents", False)),
+            "root_turns": root_turns_trace,
+            "subagents": [st.to_trace_dict() for st in children.values()],
+        },
     )

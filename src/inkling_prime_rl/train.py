@@ -414,6 +414,7 @@ async def run_training_loop(
     instruments: FlightInstrumentsV2,
     service_client: Any | None = None,
     stratified_quotas: dict[str, int] | None = None,
+    group_scorer: Any | None = None,
 ) -> dict[str, Any]:
     """Run the full multi-turn Inkling-2-Mini RLVR training loop with async lag pipelining."""
     sc = service_client or tinker.ServiceClient()
@@ -485,6 +486,12 @@ async def run_training_loop(
                         ep.metrics.total_root_assistant_tokens
                         + ep.metrics.total_subagent_sample_tokens
                     ),
+                )
+
+            ruler_metrics: dict[str, float] = {}
+            if group_scorer is not None:
+                ruler_metrics = await group_scorer.score_batch(
+                    batch.grouped_episodes, step=step
                 )
 
             datums, adv_metrics = build_training_datums_from_batch(
@@ -584,6 +591,7 @@ async def run_training_loop(
             step_metrics: dict[str, float | int] = {
                 **adv_metrics,
                 **agent_metrics,
+                **ruler_metrics,
                 **kl_metrics,
                 **is_metrics,
                 **budget.metrics(),
@@ -594,6 +602,13 @@ async def run_training_loop(
             }
             instruments.log_metrics(step, step_metrics)
             last_metrics = step_metrics
+            ruler_str = (
+                f" ruler_ok={ruler_metrics.get('ruler/judge_parse_ok_rate', 0):.0%}"
+                f" r_std={ruler_metrics.get('ruler/score_std_mean', 0):.2f}"
+                f" j_s={ruler_metrics.get('ruler/judge_wall_seconds', 0):.0f}s"
+                if ruler_metrics
+                else ""
+            )
             print(
                 f"[step {step + 1:03d}/{config.num_steps:03d}] "
                 f"pass={raw_pass_rate:.2%} R={step_metrics.get('reward/mean', 0):.3f} "
@@ -606,7 +621,8 @@ async def run_training_loop(
                 f"slp={step_metrics.get('rlm/sleep_poll_rate', 0):.0%} "
                 f"turns_p50={step_metrics.get('agent/turns_p50', 0):.1f} "
                 f"k1={step_metrics.get('kl/k1_mean', 0):.4f} "
-                f"clip={step_metrics.get('is_ratio/clip_frac', 0):.2%} "
+                f"clip={step_metrics.get('is_ratio/clip_frac', 0):.2%}"
+                f"{ruler_str} "
                 f"lag={actual_lag} cost=${budget.total_cost_usd:.2f}/${config.max_dollars:.0f}",
                 flush=True,
             )
