@@ -26,8 +26,10 @@ import subprocess
 import modal
 
 BASE_MODEL = "thinkingmachines/Inkling-2-Mini"
-LORA_NAME = "inkling-prime-v1"
-LORA_ADAPTER_SUBDIR = "v1_stage2_step17"
+LORA_MODULES = [
+    ("inkling-prime-v1", "v1_stage2_step17"),
+    ("inkling-prime-s3a-sft", "stage3a_sft_lr15e5"),
+]
 MAX_LORA_RANK = 32
 VLLM_IMAGE_TAG = "vllm/vllm-openai:nightly"
 MAX_MODEL_LEN = 131072
@@ -88,7 +90,7 @@ _SERVE_SECRET = modal.Secret.from_dict(
 @modal.concurrent(max_inputs=32)
 @modal.web_server(port=PORT, startup_timeout=600)
 def serve() -> None:
-    adapter_dir = f"/adapters/{LORA_ADAPTER_SUBDIR}"
+    lora_args = [f"{name}=/adapters/{subdir}" for name, subdir in LORA_MODULES]
     cmd = [
         "vllm",
         "serve",
@@ -103,7 +105,7 @@ def serve() -> None:
         "--max-lora-rank",
         str(MAX_LORA_RANK),
         "--lora-modules",
-        f"{LORA_NAME}={adapter_dir}",
+        *lora_args,
         "--enable-auto-tool-choice",
         "--tool-call-parser",
         "inkling",

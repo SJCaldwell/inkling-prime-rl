@@ -169,3 +169,26 @@ def test_rlm_orchestration_reward_shaping_ordering() -> None:
         base_reward=1.0, passed=True, metrics=inline_overspawn, disallow_subagents=True
     )
     assert r_in_clean > r_in_over
+
+
+def test_stage3b_stratified_quotas_bucket_mapping() -> None:
+    from inkling_prime_rl.train import AsyncLagRolloutPipeline
+
+    # Legacy Stage 1 coarse quotas continue grouping all non-scope rlm_* under "rlm"
+    legacy_quotas = {"termgrade": 3, "scale800": 2, "rlm": 2, "scope": 1}
+    assert AsyncLagRolloutPipeline._bucket_key("rlm_mapreduce_linear", legacy_quotas) == "rlm"
+    assert AsyncLagRolloutPipeline._bucket_key("rlm_depth1_worker", legacy_quotas) == "rlm"
+    assert AsyncLagRolloutPipeline._bucket_key("rlm_scope", legacy_quotas) == "scope"
+
+    # Stage 3b exact per-family quotas match pool_name directly
+    stage3b_quotas = {
+        "rlm_mapreduce_linear": 1,
+        "rlm_mapreduce_pairs": 1,
+        "rlm_multihop_research": 1,
+        "rlm_depth1_worker": 2,
+        "rlm_routing_inline": 1,
+        "termgrade": 1,
+        "scale800": 1,
+    }
+    for key in stage3b_quotas:
+        assert AsyncLagRolloutPipeline._bucket_key(key, stage3b_quotas) == key

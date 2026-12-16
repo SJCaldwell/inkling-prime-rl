@@ -289,11 +289,13 @@ class AsyncLagRolloutPipeline:
         self._buckets: dict[str, list[TaskSpec]] = {}
         if self._stratified_quotas:
             for task in self.task_pool:
-                bucket = self._bucket_key(task.pool_name)
+                bucket = self._bucket_key(task.pool_name, self._stratified_quotas)
                 self._buckets.setdefault(bucket, []).append(task)
 
     @staticmethod
-    def _bucket_key(pool_name: str) -> str:
+    def _bucket_key(pool_name: str, quotas: dict[str, int] | None = None) -> str:
+        if quotas and pool_name in quotas:
+            return pool_name
         if pool_name.startswith("rlm_") and pool_name != "rlm_scope":
             return "rlm"
         if pool_name == "rlm_scope":
@@ -599,6 +601,9 @@ async def run_training_loop(
                 f"errs={step_metrics.get('agent/tool_error_rate', 0):.2%} "
                 f"t1_unk={step_metrics.get('agent/turn1_unknown_tool_rate', 0):.1%} "
                 f"subs={step_metrics.get('agent/sub_calls_per_ep', 0):.2f} "
+                f"spw={step_metrics.get('rlm/spawn_many_rate', 0):.0%} "
+                f"et={step_metrics.get('rlm/end_turn_rate', 0):.0%} "
+                f"slp={step_metrics.get('rlm/sleep_poll_rate', 0):.0%} "
                 f"turns_p50={step_metrics.get('agent/turns_p50', 0):.1f} "
                 f"k1={step_metrics.get('kl/k1_mean', 0):.4f} "
                 f"clip={step_metrics.get('is_ratio/clip_frac', 0):.2%} "
@@ -634,7 +639,12 @@ async def run_training_loop(
                             f"[eval step={es:03d}] pass@1={em.get('eval/pass@1', 0):.2%} "
                             f"pass@4={em.get('eval/pass@4', 0):.2%} "
                             f"errs={em.get('eval/agent/tool_error_rate', 0):.2%} "
-                            f"subs={em.get('eval/agent/sub_calls_per_ep', 0):.2f}",
+                            f"t1_unk={em.get('eval/agent/turn1_unknown_tool_rate', 0):.1%} "
+                            f"subs={em.get('eval/agent/sub_calls_per_ep', 0):.2f} "
+                            f"spw={em.get('eval/rlm/spawn_many_rate', 0):.0%} "
+                            f"et={em.get('eval/rlm/end_turn_rate', 0):.0%} "
+                            f"slp={em.get('eval/rlm/sleep_poll_rate', 0):.0%} "
+                            f"attr={em.get('eval/rlm/attr_error_rate', 0):.0%}",
                             flush=True,
                         )
                     except Exception as exc:
