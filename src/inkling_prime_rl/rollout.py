@@ -1086,6 +1086,7 @@ async def run_episode(
             base_reward=raw_reward,
             passed=bool(verification.passed),
             metrics=metrics,
+            disallow_subagents=bool(task.metadata.get("disallow_subagents", False)),
         )
     else:
         final_reward = 0.0 if metrics.has_scope_violation else raw_reward

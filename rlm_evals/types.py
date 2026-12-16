@@ -44,6 +44,9 @@ class PrimeTelemetry:
     python_repl_calls: int = 0
     subagent_spawn_calls: int = 0
     subagent_spawn_many_calls: int = 0
+    rlm_end_turn_calls: int = 0
+    rlm_inbox_read_calls: int = 0
+    sleep_poll_calls: int = 0
     rlm_child_notices: int = 0
     compactions: int = 0
     input_tokens: int = 0

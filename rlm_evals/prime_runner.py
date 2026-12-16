@@ -19,6 +19,9 @@ DEFAULT_PRIME_BIN = str(Path.home() / ".local" / "bin" / "prime-agent")
 
 _RLM_SPAWN_RE = re.compile(r"\brlm\.spawn\s*\(")
 _RLM_SPAWN_MANY_RE = re.compile(r"\brlm\.spawn_many\s*\(")
+_RLM_END_TURN_RE = re.compile(r"\brlm\.end_turn\s*\(")
+_RLM_INBOX_READ_RE = re.compile(r"\brlm\.inbox\.read\s*\(")
+_SLEEP_POLL_RE = re.compile(r"\b(?:asyncio|time)\.sleep\s*\(")
 _TOOL_NOT_FOUND_RE = re.compile(r"tool\s+['\"]?[\w.-]+['\"]?\s+not\s+found", re.IGNORECASE)
 
 
@@ -185,6 +188,10 @@ def parse_prime_json_stream(raw_stdout: str) -> tuple[str, PrimeTelemetry, list[
                 code = _extract_tool_code_text(ev.get("args"))
                 telem.subagent_spawn_calls += len(_RLM_SPAWN_RE.findall(code))
                 telem.subagent_spawn_many_calls += len(_RLM_SPAWN_MANY_RE.findall(code))
+                telem.rlm_end_turn_calls += len(_RLM_END_TURN_RE.findall(code))
+                telem.rlm_inbox_read_calls += len(_RLM_INBOX_READ_RE.findall(code))
+                if _SLEEP_POLL_RE.search(code):
+                    telem.sleep_poll_calls += 1
 
             turn_idx = current_turn if current_turn > 0 else 1
             if turn_idx == 1:

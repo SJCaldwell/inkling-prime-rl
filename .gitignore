@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 artifacts/
+research/
 wandb/
 rlm_evals/data_cache/
 rlm_evals/results/
