@@ -253,6 +253,7 @@ class EpisodeResult:
     pool_name: str = "default"
     task_prompt: str = ""
     trace: dict[str, Any] = field(default_factory=dict)
+    turn_scores: dict[int, float] = field(default_factory=dict)
 
 
 SummarizerFn = Callable[[Sequence[str], str | None], Awaitable[str]]
@@ -901,9 +902,11 @@ async def run_episode(
                 metrics.entropy_proxy_sum += sum(-float(lp) for lp in sample.logprobs)
                 metrics.entropy_proxy_tokens += len(sample.logprobs)
 
+                tito_turn_idx = builder.current_turn_index
                 parsed = builder.append_assistant_turn(sample.tokens, sample.logprobs)
                 turn_rec: dict[str, Any] = {
-                    "turn_idx": turn_idx,
+                    "turn_idx": tito_turn_idx,
+                    "step_num": turn_idx,
                     "assistant_tokens": len(sample.tokens),
                     "reasoning_preview": (parsed.reasoning_text or "")[:600],
                     "assistant_text": (parsed.content_text or "")[:1200],

@@ -56,6 +56,7 @@ class RulerConfig:
     pass_ruler_weight: float = 0.30
     fail_raw_weight: float = 0.45
     fail_ruler_weight: float = 0.20
+    enable_turn_scores: bool = False
     save_judgments_path: Path | None = None
 
     def __post_init__(self) -> None:
@@ -80,6 +81,7 @@ class RulerGroupVerdict:
     judge_sub_calls: int
     judge_tokens: int
     judge_wall_seconds: float
+    turn_scores: tuple[dict[int, float], ...] = ()
     error: str | None = None
 
 
@@ -175,8 +177,40 @@ def build_ruler_workspace_files(group: Sequence[EpisodeResult]) -> dict[str, str
     return files
 
 
-def build_ruler_judge_prompt(num_rollouts: int) -> str:
-    """Build the general, zero-leakage Agentic RLM Judge prompt."""
+def build_ruler_judge_prompt(num_rollouts: int, *, enable_turn_scores: bool = False) -> str:
+    """Build the general, zero-leakage Agentic RLM Judge prompt (episode or turn-level)."""
+    if enable_turn_scores:
+        output_spec = (
+            "4. **Per-Turn Credit Assignment (`turn_scores`):** For each rollout `i`, inspect the "
+            "Root turns in `rollouts/r{i}.json['root_turns']` (each has an integer `turn_idx`). "
+            "Tag ONLY the pivotal turns that clearly helped or hurt execution with a float in `[-1.0, +1.0]` "
+            "(neutral turns may be omitted and default to `0.0`):\n"
+            "   - **Positive (`+0.5` to `+1.0`):** decisive problem inspection, clean balanced parallel "
+            "fan-out (`spawn_many` / parallel `spawn` with concise child specs), clean aggregation & "
+            "verification, or crisp direct Python solve with zero waste.\n"
+            "   - **Negative (`-0.5` to `-1.0`):** `asyncio.sleep()` / `time.sleep()` busy-polling, "
+            "premature trailing `await rlm.end_turn()` after children already settled, redundant "
+            "waiting / inbox-checking turns that make zero forward progress, tool/syntax/attribute "
+            "errors, `/tmp` leaks, duplicate child names, or theatrical over-spawning on trivial tasks.\n"
+            "   - Use the EXACT `turn_idx` integer (as a JSON string key) from `rollouts/r{i}.json`!\n\n"
+            "Output requirement:\n"
+            f"Write `ruler_scores.json` in your current working directory with exact schema:\n"
+            "{\n"
+            f'  "scores": [<float in [0,1] for r0>, ..., <float in [0,1] for r{num_rollouts - 1}>],\n'
+            f'  "turn_scores": [{{"<turn_idx>": <float in [-1,1]>}}, ... ({num_rollouts} dicts, one per rollout)],\n'
+            '  "rationale": "<concise comparison highlighting key pivotal turns>"\n'
+            "}\n"
+            "Finish quickly (2-4 Python turns) and confirm in your final message that `ruler_scores.json` was written."
+        )
+    else:
+        output_spec = (
+            "Output requirement:\n"
+            f"Write `ruler_scores.json` in your current working directory with exact schema:\n"
+            f'{{"scores": [<float for r0>, ..., <float for r{num_rollouts - 1}>], "rationale": "<concise comparison>"}}\n'
+            "Every score MUST be a float in `[0.0, 1.0]`. Finish quickly (2-4 Python turns) and confirm "
+            "in your final message that `ruler_scores.json` was written."
+        )
+
     return (
         f"You are an expert Agentic RL Trajectory Judge (RULER). Your job is to inspect and "
         f"comparatively score a group of {num_rollouts} rollouts (indices 0..{num_rollouts - 1}) "
@@ -186,8 +220,8 @@ def build_ruler_judge_prompt(num_rollouts: int) -> str:
         "- `manifest.json`: deduplicated task prompt, task pool / role metadata, verifier outcomes "
         "(`passed`, `raw_reward`, `verifier_detail`), and side-by-side telemetry for all rollouts.\n"
         "- `rollouts/r0.json` .. `rollouts/r" + str(num_rollouts - 1) + ".json`: full structured "
-        "Root turns (`root_turns`) AND every child subagent trace (`subagents`, including child "
-        "prompts, child turns, tool uses, errors, and answers).\n\n"
+        "Root turns (`root_turns`, each with integer `turn_idx`) AND every child subagent trace "
+        "(`subagents`, including child prompts, child turns, tool uses, errors, and answers).\n\n"
         "How to judge (use `python_repl` programmatically — do NOT guess without inspecting!):\n"
         "1. Load `manifest.json` first. Inspect verifier outcomes and telemetry side by side.\n"
         "2. Programmatically inspect `rollouts/r*.json` (and child `subagents` traces whenever "
@@ -216,22 +250,46 @@ def build_ruler_judge_prompt(num_rollouts: int) -> str:
         "meaningfully differ in orchestration quality, efficiency, or partial progress—especially "
         "breaking all-pass (`[1,1,1,1]`) and all-fail (`[0,0,0,0]`) ties! Only assign equal scores "
         "when two rollouts are genuinely indistinguishable.\n\n"
-        "Output requirement:\n"
-        f"Write `ruler_scores.json` in your current working directory with exact schema:\n"
-        f'{{"scores": [<float for r0>, ..., <float for r{num_rollouts - 1}>], "rationale": "<concise comparison>"}}\n'
-        "Every score MUST be a float in `[0.0, 1.0]`. Finish quickly (2-4 Python turns) and confirm "
-        "in your final message that `ruler_scores.json` was written."
+        + output_spec
     )
 
 
-_JSON_OBJ_RE = re.compile(r"\{[^{}]*\"scores\"\s*:\s*\[[^\]]+\][^{}]*\}", re.DOTALL)
+def _extract_balanced_json_objects(text: str) -> list[str]:
+    """Extract top-level `{...}` JSON substrings using brace depth tracking."""
+    out: list[str] = []
+    depth = 0
+    start = -1
+    in_str = False
+    esc = False
+    for idx, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            if depth == 0:
+                start = idx
+            depth += 1
+        elif ch == "}":
+            if depth > 0:
+                depth -= 1
+                if depth == 0 and start >= 0:
+                    out.append(text[start : idx + 1])
+                    start = -1
+    return out
 
 
-def _parse_scores_payload(raw_text: str, expected_len: int) -> tuple[list[float], str] | None:
-    """Parse and validate `{"scores": [...], "rationale": "..."}`."""
-    candidates: list[str] = [raw_text.strip()]
-    for m in _JSON_OBJ_RE.finditer(raw_text):
-        candidates.append(m.group(0))
+def _parse_scores_payload(
+    raw_text: str, expected_len: int
+) -> tuple[list[float], list[dict[int, float]], str] | None:
+    """Parse and validate `{"scores": [...], "turn_scores": [...], "rationale": "..."}`."""
+    candidates: list[str] = [raw_text.strip(), *_extract_balanced_json_objects(raw_text)]
     for cand in candidates:
         if not cand:
             continue
@@ -256,8 +314,26 @@ def _parse_scores_payload(raw_text: str, expected_len: int) -> tuple[list[float]
                 valid = False
                 break
             parsed.append(max(0.0, min(1.0, f)))
-        if valid:
-            return parsed, str(obj.get("rationale") or "")[:1000]
+        if not valid:
+            continue
+
+        parsed_turns: list[dict[int, float]] = [{} for _ in range(expected_len)]
+        raw_ts = obj.get("turn_scores")
+        if isinstance(raw_ts, list) and len(raw_ts) == expected_len:
+            for i, entry in enumerate(raw_ts):
+                if not isinstance(entry, dict):
+                    continue
+                tmap: dict[int, float] = {}
+                for k, v in entry.items():
+                    try:
+                        tidx = int(k)
+                        fv = float(v)
+                    except Exception:
+                        continue
+                    if math.isfinite(fv):
+                        tmap[tidx] = max(-1.0, min(1.0, fv))
+                parsed_turns[i] = tmap
+        return parsed, parsed_turns, str(obj.get("rationale") or "")[:1000]
     return None
 
 
@@ -330,14 +406,14 @@ class AgenticRulerScorer:
             if parsed is None:
                 parsed = _parse_scores_payload(final_answer, n)
             if parsed is not None:
-                captured["scores"], captured["rationale"] = parsed
+                captured["scores"], captured["turn_scores"], captured["rationale"] = parsed
                 return VerificationResult(reward=1.0, passed=True, detail="ruler_scores_ok")
             captured["error"] = f"invalid_or_missing_ruler_scores (file_len={len(file_text)})"
             return VerificationResult(reward=0.0, passed=False, detail=captured["error"])
 
         judge_task = TaskSpec(
             task_id=f"ruler_s{step}_{task_id[:32]}",
-            prompt=build_ruler_judge_prompt(n),
+            prompt=build_ruler_judge_prompt(n, enable_turn_scores=self.config.enable_turn_scores),
             verifier=judge_verifier,
             workspace_files=ws_files,
             pool_name="ruler_judge",
@@ -397,6 +473,7 @@ class AgenticRulerScorer:
                 pool_name=pool_name,
                 ok=True,
                 scores=tuple(captured["scores"]),
+                turn_scores=tuple(captured.get("turn_scores") or [{} for _ in range(n)]),
                 rationale=str(captured.get("rationale") or ""),
                 judge_turns=int(ep.metrics.turns),
                 judge_sub_calls=int(ep.metrics.sub_calls),
@@ -442,12 +519,16 @@ class AgenticRulerScorer:
         judge_turns: list[int] = []
         judge_sub_calls = 0
         judge_tokens_total = 0
+        groups_with_turn_scores = 0
+        total_tagged_turns = 0
+        total_eps = 0
 
         log_records: list[dict[str, Any]] = []
 
         for grp, v in zip(grouped_episodes, verdicts, strict=True):
             if not grp:
                 continue
+            total_eps += len(grp)
             judge_turns.append(v.judge_turns)
             judge_sub_calls += v.judge_sub_calls
             judge_tokens_total += v.judge_tokens
@@ -470,7 +551,16 @@ class AgenticRulerScorer:
                             all_pass_broken += 1
                         if is_all_fail:
                             all_fail_broken += 1
-                for ep, rs in zip(grp, v.scores, strict=True):
+                t_scores_seq = (
+                    v.turn_scores
+                    if len(v.turn_scores) == len(grp)
+                    else tuple({} for _ in range(len(grp)))
+                )
+                grp_tagged = sum(len(ts) for ts in t_scores_seq)
+                if grp_tagged > 0:
+                    groups_with_turn_scores += 1
+                    total_tagged_turns += grp_tagged
+                for ep, rs, ts in zip(grp, v.scores, t_scores_seq, strict=True):
                     raw_rewards.append(ep.raw_reward)
                     ep.reward = combine_verifiable_and_ruler(
                         passed=ep.passed,
@@ -479,12 +569,15 @@ class AgenticRulerScorer:
                         has_scope_violation=ep.metrics.has_scope_violation,
                         cfg=self.config,
                     )
+                    if self.config.enable_turn_scores:
+                        ep.turn_scores = dict(ts)
                     hybrid_rewards.append(ep.reward)
             else:
                 # Fail-safe fallback: preserve ground-truth raw_reward unchanged
                 for ep in grp:
                     raw_rewards.append(ep.raw_reward)
                     ep.reward = 0.0 if ep.metrics.has_scope_violation else float(ep.raw_reward)
+                    ep.turn_scores = {}
                     hybrid_rewards.append(ep.reward)
 
             log_records.append(
@@ -496,6 +589,10 @@ class AgenticRulerScorer:
                     "passed": [ep.passed for ep in grp],
                     "raw_rewards": [round(ep.raw_reward, 4) for ep in grp],
                     "ruler_scores": [round(s, 4) for s in v.scores],
+                    "turn_scores": [
+                        {str(k): round(val, 3) for k, val in ts.items()}
+                        for ts in (v.turn_scores or [])
+                    ],
                     "hybrid_rewards": [round(ep.reward, 4) for ep in grp],
                     "rationale": v.rationale,
                     "judge_turns": v.judge_turns,
@@ -532,4 +629,7 @@ class AgenticRulerScorer:
             "ruler/raw_reward_mean": sum(raw_rewards) / max(1, len(raw_rewards)),
             "ruler/hybrid_reward_mean": sum(hybrid_rewards) / max(1, len(hybrid_rewards)),
         }
+        if self.config.enable_turn_scores:
+            metrics["ruler/turn_scores_present_rate"] = groups_with_turn_scores / n_groups
+            metrics["ruler/tagged_turns_per_ep"] = total_tagged_turns / max(1, total_eps)
         return metrics

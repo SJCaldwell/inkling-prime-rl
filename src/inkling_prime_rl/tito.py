@@ -15,7 +15,7 @@ Guarantees:
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -269,6 +269,10 @@ class TITOTrajectoryBuilder:
     def current_context_tokens(self) -> int:
         return self.active_segment.total_tokens
 
+    @property
+    def current_turn_index(self) -> int:
+        return self._turn_index
+
     def _update_peak(self) -> None:
         self.peak_context_tokens = max(self.peak_context_tokens, self.active_segment.total_tokens)
 
@@ -508,6 +512,7 @@ def segment_to_datum(
     advantage: float,
     *,
     unknown_tool_turn_penalty: float = 0.0,
+    turn_advantages: Mapping[int, float] | None = None,
 ) -> tinker.Datum:
     """Convert one `TITOSegment` into a right-shifted input / left-shifted target `tinker.Datum`.
 
@@ -516,9 +521,9 @@ def segment_to_datum(
         target_tokens[t] = tokens[t + 1]     for t = 0 .. N-2
         logprobs[t]      = sampling_logprobs[t + 1]   (0.0 where mask[t] == 0.0)
         mask[t]          = loss_mask[t + 1]           (1.0 strictly on Root assistant tokens)
-        advantages[t]    = min(advantage, -unknown_tool_turn_penalty) on trainable tokens of
-                           turns marked in `unknown_tool_turn_indices` (when penalty > 0),
-                           `advantage` on all other trainable tokens, and `0.0` where mask == 0.0.
+        advantages[t]    = turn_advantages[span.turn_index] (when supplied for that turn) or
+                           `advantage`, optionally clamped to `<= -unknown_tool_turn_penalty`
+                           on turns in `unknown_tool_turn_indices`, and strictly `0.0` where mask == 0.0.
     """
     if len(segment.tokens) < 2:
         raise ValueError("TITOSegment must contain at least 2 tokens")
@@ -534,16 +539,24 @@ def segment_to_datum(
     ]
 
     penalty = abs(float(unknown_tool_turn_penalty))
-    if penalty > 0.0 and segment.unknown_tool_turn_indices:
-        is_unk_token = [False] * len(segment.tokens)
+    has_per_turn = bool(turn_advantages) or (penalty > 0.0 and bool(segment.unknown_tool_turn_indices))
+    if has_per_turn:
+        per_tok_adv = [float(advantage)] * len(segment.tokens)
         for span in segment.tagged_spans:
-            if span.trainable and span.turn_index in segment.unknown_tool_turn_indices:
-                for idx in range(span.start, span.end):
-                    is_unk_token[idx] = True
-        unk_adv = min(float(advantage), -penalty)
+            if not span.trainable:
+                continue
+            t_adv = (
+                float(turn_advantages[span.turn_index])
+                if (turn_advantages is not None and span.turn_index in turn_advantages)
+                else float(advantage)
+            )
+            if penalty > 0.0 and span.turn_index in segment.unknown_tool_turn_indices:
+                t_adv = min(t_adv, -penalty)
+            for idx in range(span.start, span.end):
+                per_tok_adv[idx] = t_adv
         shifted_advantages = [
-            (unk_adv if is_unk else float(advantage)) if m > 0.0 else 0.0
-            for m, is_unk in zip(shifted_mask, is_unk_token[1:], strict=True)
+            adv if m > 0.0 else 0.0
+            for adv, m in zip(per_tok_adv[1:], shifted_mask, strict=True)
         ]
     else:
         shifted_advantages = [float(advantage) if m > 0.0 else 0.0 for m in shifted_mask]

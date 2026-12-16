@@ -31,6 +31,7 @@ LORA_MODULES = [
     ("inkling-prime-s3a-sft", "stage3a_sft_lr15e5"),
     ("inkling-prime-s3b-step25", "stage3b_step25"),
     ("inkling-prime-s3b-step50", "stage3b_step50"),
+    ("inkling-prime-s4a-ruler", "stage4a_ruler_step25"),
 ]
 MAX_LORA_RANK = 32
 VLLM_IMAGE_TAG = "vllm/vllm-openai:nightly"

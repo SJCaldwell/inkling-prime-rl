@@ -192,3 +192,88 @@ def test_agentic_ruler_fallback_on_malformed_judge_output() -> None:
         assert grp[1].reward == pytest.approx(0.25)
 
     asyncio.run(_run())
+
+
+def test_turn_level_ruler_per_turn_normalized_advantages_and_strict_masking() -> None:
+    """Verify Turn-Level RULER parses turn_scores, normalizes per-turn, flips sloppy turns negative, and preserves mask==0."""
+    from inkling_prime_rl.tito import TITOSegment
+    from inkling_prime_rl.train import RolloutBatch, build_training_datums_from_batch
+
+    def _build_2turn_seg(turn_indices: tuple[int, int]) -> TITOSegment:
+        seg = TITOSegment(segment_index=0)
+        seg.append_span([10, 11, 12], kind="prompt", turn_index=0, trainable=False)
+        seg.append_span([20, 21, 22], kind="assistant", turn_index=turn_indices[0], trainable=True, logprobs=[-0.5, -0.4, -0.3])
+        seg.append_span([30, 31], kind="tool_stdout", turn_index=turn_indices[0], trainable=False)
+        seg.append_span([40, 41, 42], kind="assistant", turn_index=turn_indices[1], trainable=True, logprobs=[-0.6, -0.5, -0.2])
+        return seg
+
+    async def _run() -> None:
+        # Episode 0 passes with a crisp turn 0 (+1.0) and a sloppy turn 2 (-1.0)
+        # Episode 1 fails with a good turn 0 (+0.8) and a fatal premature end_turn turn 2 (-1.0)
+        ep0 = _make_ep(0, passed=True, raw_reward=1.0, turns=2)
+        ep0.segments = [_build_2turn_seg((0, 2))]
+        ep1 = _make_ep(1, passed=False, raw_reward=0.0, turns=2)
+        ep1.segments = [_build_2turn_seg((0, 2))]
+
+        judge_code = (
+            "import json\n"
+            "payload = {\n"
+            "  'scores': [0.85, 0.20],\n"
+            "  'turn_scores': [{'0': 1.0, '2': -1.0}, {'0': 0.8, '2': -1.0}],\n"
+            "  'rationale': 'turn 0 strong in both; turn 2 sloppy/premature in both'\n"
+            "}\n"
+            "json.dump(payload, open('ruler_scores.json', 'w'))\n"
+        )
+        policy = ScriptedInklingPolicy(
+            [
+                render_inkling2_assistant_turn(reasoning="Score episodes and turns.", python_code=judge_code),
+                render_inkling2_assistant_turn(reasoning="Done.", content="Wrote ruler_scores.json."),
+            ]
+        )
+        scorer = AgenticRulerScorer(
+            judge_policy=policy,
+            config=RulerConfig(judge_concurrency=1, enable_turn_scores=True),
+        )
+        try:
+            r_metrics = await scorer.score_batch([[ep0, ep1]], step=0)
+        finally:
+            await scorer.close()
+
+        assert r_metrics["ruler/judge_parse_ok_rate"] == pytest.approx(1.0)
+        assert r_metrics["ruler/turn_scores_present_rate"] == pytest.approx(1.0)
+        assert ep0.turn_scores == {0: 1.0, 2: -1.0}
+        assert ep1.turn_scores == {0: 0.8, 2: -1.0}
+
+        batch = RolloutBatch(step=0, policy_version=0, grouped_episodes=[[ep0, ep1]], rollout_wall_seconds=1.0)
+        datums, d_metrics = build_training_datums_from_batch(
+            batch,
+            normalize_by_std=False,
+            length_norm="constant",
+            dr_grpo_max_tokens=100,
+            turn_credit_weight=0.5,
+        )
+        assert len(datums) == 2
+        assert d_metrics["turn_credit/tagged_turns"] == 4.0
+        assert d_metrics["turn_credit/sign_flips"] >= 1.0
+
+        # Check Datum 0 (passing episode):
+        # - Non-trainable tokens (prompt + tool_stdout) MUST have advantage == 0.0
+        # - Turn 0 (+1.0) MUST have higher positive advantage than Turn 2 (-1.0)
+        # - Turn 2 (-1.0) MUST flip negative despite the episode passing!
+        d0_mask = datums[0].loss_fn_inputs["mask"].tolist()
+        d0_adv = datums[0].loss_fn_inputs["advantages"].tolist()
+        for m, a in zip(d0_mask, d0_adv, strict=True):
+            if m == 0.0:
+                assert a == 0.0
+        # Tokens layout in segment: [prompt(0,1,2), turn0(3,4,5), stdout(6,7), turn2(8,9,10)]
+        # Shifted target indices:   [prompt(0,1),   turn0(2,3,4), stdout(5,6), turn2(7,8,9)]
+        turn0_adv_ep0 = d0_adv[2]
+        turn2_adv_ep0 = d0_adv[7]
+        assert turn0_adv_ep0 > 0.0
+        assert turn2_adv_ep0 < 0.0  # Sloppy turn inside passing episode flipped negative!
+
+        # Check Datum 1 (failing episode): good turn 0 strictly protected relative to bad turn 2
+        d1_adv = datums[1].loss_fn_inputs["advantages"].tolist()
+        assert d1_adv[2] > d1_adv[7]
+
+    asyncio.run(_run())

@@ -71,6 +71,7 @@ class MultiTurnTrainConfig:
     dr_grpo_max_tokens: int = 8192
     kl_beta: float = 0.01
     unknown_tool_turn_penalty: float = 0.0
+    turn_credit_weight: float = 0.0
     resume_state: str | None = None
 
     # Batching & async pipelining (lag = 1..2)
@@ -123,14 +124,22 @@ def build_training_datums_from_batch(
     length_norm: LengthNorm = "constant",
     dr_grpo_max_tokens: int = 4096,
     unknown_tool_turn_penalty: float = 0.0,
+    turn_credit_weight: float = 0.0,
+    turn_norm_std_floor: float = 0.25,
+    turn_norm_clip: float = 2.0,
 ) -> tuple[list[tinker.Datum], dict[str, float]]:
     """Convert grouped multi-turn (and possibly multi-segment!) episodes into Tinker Datums.
 
-    Crucial context-folding guarantee:
+    Crucial context-folding & turn-level credit guarantees:
     - Each episode's Dr. GRPO advantage is computed at the episode level and length-scaled
       using the episode's total trainable Root assistant tokens across all segments.
+    - When `turn_credit_weight > 0.0` and episodes carry `ep.turn_scores` (from Turn-Level
+      Agentic RULER), raw per-turn scores `c_{i,t} in [-1, 1]` are centered and normalized
+      across ALL trainable Root turns in the same G-rollout group before being mixed with
+      the episode advantage at the exact same length-normalization scale:
+          A_{i,t} = scale_i * (A_ep_i + turn_credit_weight * norm_turn_{i,t})
     - EVERY segment (both pre-fold AND post-fold) of that episode enters the batch as its
-      own `tinker.Datum` with that exact episode advantage, preserving exact rollout token IDs.
+      own `tinker.Datum` preserving exact rollout token IDs and strict Root-only masking.
     """
     reward_groups = [[ep.reward for ep in grp] for grp in batch.grouped_episodes]
     adv_batch = compute_batch_advantages(reward_groups, normalize_by_std=normalize_by_std)
@@ -138,8 +147,49 @@ def build_training_datums_from_batch(
     flat_episodes: list[EpisodeResult] = []
     flat_raw_advs: list[float] = []
     flat_lengths: list[int] = []
+    # Map id(ep) -> normalized per-turn advantage deltas (unscaled, before length_norm)
+    per_ep_norm_turn_deltas: dict[int, dict[int, float]] = {}
+
+    tagged_turns = 0
+    pos_turns = 0
+    neg_turns = 0
+    sign_flips = 0
+    total_root_turns = 0
 
     for grp, grp_advs in zip(batch.grouped_episodes, adv_batch.advantages, strict=True):
+        # Gather group-level per-turn scores for group-wide per-turn normalization
+        grp_turn_entries: list[tuple[int, int, float]] = []  # (id(ep), turn_index, raw_c)
+        has_any_nonzero_turn = False
+        if turn_credit_weight > 0.0:
+            for ep in grp:
+                ep_turn_indices: set[int] = set()
+                for seg in ep.segments:
+                    for sp in seg.tagged_spans:
+                        if sp.trainable:
+                            ep_turn_indices.add(sp.turn_index)
+                for tidx in sorted(ep_turn_indices):
+                    raw_c = max(-1.0, min(1.0, float(ep.turn_scores.get(tidx, 0.0))))
+                    if abs(raw_c) > 1e-6:
+                        has_any_nonzero_turn = True
+                        tagged_turns += 1
+                        if raw_c > 0.0:
+                            pos_turns += 1
+                        else:
+                            neg_turns += 1
+                    grp_turn_entries.append((id(ep), tidx, raw_c))
+                    total_root_turns += 1
+
+        if turn_credit_weight > 0.0 and has_any_nonzero_turn and grp_turn_entries:
+            vals = [c for _, _, c in grp_turn_entries]
+            mean_c = sum(vals) / len(vals)
+            var_c = sum((c - mean_c) ** 2 for c in vals) / len(vals)
+            denom = max(var_c**0.5, float(turn_norm_std_floor))
+            clip_lim = abs(float(turn_norm_clip))
+            for ep_key, tidx, raw_c in grp_turn_entries:
+                z = (raw_c - mean_c) / denom
+                z = max(-clip_lim, min(clip_lim, z))
+                per_ep_norm_turn_deltas.setdefault(ep_key, {})[tidx] = z
+
         for ep, adv in zip(grp, grp_advs, strict=True):
             total_trainable = sum(seg.trainable_token_count for seg in ep.segments)
             if total_trainable <= 0:
@@ -160,7 +210,29 @@ def build_training_datums_from_batch(
 
     datums: list[tinker.Datum] = []
     penalized_unk_turns = 0
-    for ep, ep_adv in zip(flat_episodes, scaled_advs, strict=True):
+    for ep, raw_adv, ep_adv, total_len in zip(
+        flat_episodes, flat_raw_advs, scaled_advs, flat_lengths, strict=True
+    ):
+        # Compute exact length-norm scale factor for per-turn deltas so episode & turn terms match
+        if length_norm == "constant":
+            len_scale = 1.0 / float(max(1, dr_grpo_max_tokens))
+        elif length_norm == "per_token":
+            len_scale = 1.0 / float(max(1, total_len))
+        else:
+            len_scale = 1.0
+
+        ep_turn_advs: dict[int, float] | None = None
+        norm_deltas = per_ep_norm_turn_deltas.get(id(ep))
+        if turn_credit_weight > 0.0 and norm_deltas:
+            ep_turn_advs = {}
+            for tidx, z in norm_deltas.items():
+                combined_unscaled = raw_adv + turn_credit_weight * z
+                if (raw_adv > 1e-9 and combined_unscaled < -1e-9) or (
+                    raw_adv < -1e-9 and combined_unscaled > 1e-9
+                ):
+                    sign_flips += 1
+                ep_turn_advs[tidx] = combined_unscaled * len_scale
+
         for seg in ep.segments:
             if not seg.has_trainable_tokens:
                 continue
@@ -171,6 +243,7 @@ def build_training_datums_from_batch(
                     seg,
                     advantage=ep_adv,
                     unknown_tool_turn_penalty=unknown_tool_turn_penalty,
+                    turn_advantages=ep_turn_advs,
                 )
             )
 
@@ -181,6 +254,18 @@ def build_training_datums_from_batch(
         "batch/segments_per_ep": len(datums) / len(flat_episodes),
         "batch/penalized_unknown_tool_turns": float(penalized_unk_turns),
     }
+    if turn_credit_weight > 0.0:
+        metrics.update(
+            {
+                "turn_credit/total_root_turns": float(total_root_turns),
+                "turn_credit/tagged_turns": float(tagged_turns),
+                "turn_credit/tagged_frac": tagged_turns / max(1, total_root_turns),
+                "turn_credit/pos_turns": float(pos_turns),
+                "turn_credit/neg_turns": float(neg_turns),
+                "turn_credit/sign_flips": float(sign_flips),
+                "turn_credit/sign_flip_frac": sign_flips / max(1, total_root_turns),
+            }
+        )
     return datums, metrics
 
 
@@ -500,6 +585,7 @@ async def run_training_loop(
                 length_norm=config.length_norm,
                 dr_grpo_max_tokens=config.dr_grpo_max_tokens,
                 unknown_tool_turn_penalty=config.unknown_tool_turn_penalty,
+                turn_credit_weight=config.turn_credit_weight,
             )
             agent_metrics = compute_agentic_metrics(batch.flat_episodes)
 
@@ -606,6 +692,11 @@ async def run_training_loop(
                 f" ruler_ok={ruler_metrics.get('ruler/judge_parse_ok_rate', 0):.0%}"
                 f" r_std={ruler_metrics.get('ruler/score_std_mean', 0):.2f}"
                 f" j_s={ruler_metrics.get('ruler/judge_wall_seconds', 0):.0f}s"
+                + (
+                    f" flips={int(adv_metrics.get('turn_credit/sign_flips', 0))}"
+                    if config.turn_credit_weight > 0.0
+                    else ""
+                )
                 if ruler_metrics
                 else ""
             )
