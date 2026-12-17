@@ -1,0 +1,3918 @@
+{
+  "generated_at_utc": "2026-12-17T14:53:51.511101+00:00",
+  "harness": "PrimeIntellect-ai/prime-agent (unmodified headless CLI, verbatim native system prompt, 1xH100 vLLM 131K context, timeout=420s, N=10/benchmark)",
+  "runs": {
+    "base-inkling2-mini": {
+      "run_name": "base-inkling2-mini",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "stage": "Base model",
+      "hf_repo": "thinkingmachines/Inkling-2-Mini",
+      "four_bench_avg_pct": 54.33,
+      "totals_40_tasks": {
+        "tool_calls": 718,
+        "tool_errors": 3,
+        "turn1_unknown_tools": 1,
+        "sleep_poll_calls": 79,
+        "sleep_poll_episodes": 18,
+        "timeouts": 17
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 60.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 23.3,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 41.6,
+          "wall_mean_s": 109.9,
+          "timeouts": 1
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 10.0,
+          "tool_err_pct": 1.43,
+          "avg_turns": 15.0,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 25.1,
+          "wall_mean_s": 52.0,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 11.9,
+          "avg_subagent_calls": 1.4,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 47.31,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.43,
+          "avg_turns": 23.3,
+          "avg_subagent_calls": 1.5,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 375.9,
+          "timeouts": 6
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 35,
+            "tool_calls": 34,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 82.1
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 10,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 29.8
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 14.4
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 15.5
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 79,
+            "tool_calls": 79,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 25,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 108.3
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 42,
+            "tool_calls": 41,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 320.0
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 12,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 50.4
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 26.0
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 32.9
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.7
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 177.9
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 12,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 38.9
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 9.3
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 21.5
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 1,
+            "timed_out": false,
+            "wall_seconds": 28.8
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 35.3
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 11.6
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 8.1
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 77,
+            "tool_calls": 76,
+            "tool_errors": 1,
+            "timed_out": false,
+            "wall_seconds": 175.2
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 5,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 23,
+            "tool_errors": 1,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.2321,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 339.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.9589,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 28,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9144,
+            "exact_match": 0.0,
+            "turns": 26,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 277.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 27,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.8983,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 272.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.7788,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9483,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 349.2
+          }
+        ]
+      }
+    },
+    "v1-inkling-prime": {
+      "run_name": "v1-inkling-prime",
+      "model": "inkling-prime-v1",
+      "stage": "Stage 1+2 Multi-turn RLVR + Turn-1 fix",
+      "hf_repo": "SJCaldwell/inkling-prime-v1",
+      "four_bench_avg_pct": 56.12,
+      "totals_40_tasks": {
+        "tool_calls": 633,
+        "tool_errors": 0,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 78,
+        "sleep_poll_episodes": 20,
+        "timeouts": 14
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 21.6,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 38.4,
+          "wall_mean_s": 108.6,
+          "timeouts": 1
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 9.5,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 32.3,
+          "wall_mean_s": 53.0,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 11.2,
+          "avg_subagent_calls": 1.1,
+          "subagent_used_pct": 80.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 64.47,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 23.5,
+          "avg_subagent_calls": 1.9,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 348.9,
+          "wall_mean_s": 353.9,
+          "timeouts": 3
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 42.3
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 35.8
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 27.6
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 10,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 21.5
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 83,
+            "tool_calls": 82,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 370.5
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 40.9
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 46,
+            "tool_calls": 46,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 79.6
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 22.3
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 25.3
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 16.5
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 120.2
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 10,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 40.4
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 8.5
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 14,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 75.3
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 36.7
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 27.8
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 9.5
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 8.3
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 30,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 186.9
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.9921,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 286.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 24,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.9589,
+            "exact_match": 0.0,
+            "turns": 21,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 347.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9384,
+            "exact_match": 0.0,
+            "turns": 25,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 298.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.8755,
+            "exact_match": 0.0,
+            "turns": 25,
+            "tool_calls": 22,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 314.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 26,
+            "tool_calls": 26,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 23,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.9297,
+            "exact_match": 0.0,
+            "turns": 26,
+            "tool_calls": 25,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 263.2
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.8181,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 22,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 418.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9339,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 21,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 350.6
+          }
+        ]
+      }
+    },
+    "s3a-sft-inkling-prime": {
+      "run_name": "s3a-sft-inkling-prime",
+      "model": "inkling-prime-s3a-sft",
+      "stage": "Stage 3a Context-Distilled RLM SFT",
+      "hf_repo": null,
+      "four_bench_avg_pct": 53.6,
+      "totals_40_tasks": {
+        "tool_calls": 601,
+        "tool_errors": 0,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 0,
+        "sleep_poll_episodes": 0,
+        "timeouts": 16
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 70.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 24.2,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 65.6,
+          "wall_mean_s": 127.1,
+          "timeouts": 2
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 11.6,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 20.9,
+          "wall_mean_s": 41.6,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 13.9,
+          "avg_subagent_calls": 1.7,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 54.4,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 19.3,
+          "avg_subagent_calls": 2.0,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 250.6,
+          "wall_mean_s": 283.6,
+          "timeouts": 4
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 29,
+            "tool_calls": 28,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 83.2
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 72.7
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.8
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 24.2
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 72,
+            "tool_calls": 72,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 54.1
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 47,
+            "tool_calls": 47,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 26,
+            "tool_calls": 25,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 95.5
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 22.8
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 19,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 58.5
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 11.3
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 68.1
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 16,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 68.0
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 3,
+            "tool_calls": 2,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 7.0
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 30.8
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 16.9
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 24.9
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 3,
+            "tool_calls": 2,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 7.1
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 15.5
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 52,
+            "tool_calls": 51,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 166.2
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 19,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.9921,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 136.8
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.8949,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 202.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.945,
+            "exact_match": 0.0,
+            "turns": 21,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9151,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 298.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 178.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.2
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.8767,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 175.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 21,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 163.8
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.8164,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 29,
+            "tool_calls": 29,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          }
+        ]
+      }
+    },
+    "s3b-step25-inkling-prime": {
+      "run_name": "s3b-step25-inkling-prime",
+      "model": "inkling-prime-s3b-step25",
+      "stage": "Stage 3b Binary RLVR (Step 25)",
+      "hf_repo": "SJCaldwell/inkling-prime-v2-rlvr",
+      "four_bench_avg_pct": 62.25,
+      "totals_40_tasks": {
+        "tool_calls": 632,
+        "tool_errors": 0,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 8,
+        "sleep_poll_episodes": 3,
+        "timeouts": 14
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 70.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 26.1,
+          "avg_subagent_calls": 0.1,
+          "subagent_used_pct": 10.0,
+          "wall_p50_s": 51.7,
+          "wall_mean_s": 122.5,
+          "timeouts": 2
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 13.6,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 33.5,
+          "wall_mean_s": 52.4,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 14.4,
+          "avg_subagent_calls": 1.6,
+          "subagent_used_pct": 90.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 88.98,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 19.3,
+          "avg_subagent_calls": 2.2,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 232.9,
+          "wall_mean_s": 263.8,
+          "timeouts": 2
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 33,
+            "tool_calls": 32,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 101.7
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 16,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 53.9
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 18.8
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 33.5
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 80,
+            "tool_calls": 80,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 30.3
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 54,
+            "tool_calls": 54,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 23,
+            "tool_calls": 22,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 80.4
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 16.2
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 18,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 49.6
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 10.5
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 123.6
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 14,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 39.3
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.2
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 18,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 52.4
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 33.5
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 33.4
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 10.2
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 21.4
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 50,
+            "tool_calls": 49,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 186.3
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 19,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.9921,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 167.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.8935,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 281.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.8502,
+            "exact_match": 0.0,
+            "turns": 25,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9259,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 189.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.8085,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 193.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.9696,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 217.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.9093,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 196.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.9382,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 248.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.66,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 21,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9506,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 302.6
+          }
+        ]
+      }
+    },
+    "s3b-step50-inkling-prime": {
+      "run_name": "s3b-step50-inkling-prime",
+      "model": "inkling-prime-s3b-step50",
+      "stage": "Stage 3b Binary RLVR (Step 50, over-trained)",
+      "hf_repo": null,
+      "four_bench_avg_pct": 50.56,
+      "totals_40_tasks": {
+        "tool_calls": 566,
+        "tool_errors": 0,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 12,
+        "sleep_poll_episodes": 4,
+        "timeouts": 13
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 70.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 18.1,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 41.8,
+          "wall_mean_s": 97.6,
+          "timeouts": 1
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 60.0,
+          "exact_pct": 60.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 14.4,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 21.4,
+          "wall_mean_s": 59.8,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 12.0,
+          "avg_subagent_calls": 1.5,
+          "subagent_used_pct": 90.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 62.25,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 19.9,
+          "avg_subagent_calls": 1.8,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 282.6,
+          "wall_mean_s": 295.0,
+          "timeouts": 2
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 20.3
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 45.0
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 25.4
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 47.0
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 68,
+            "tool_calls": 68,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 35.4
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 27,
+            "tool_calls": 26,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 194.9
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 21,
+            "tool_calls": 20,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 112.2
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 38.6
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 37.6
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.0
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 75.2
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 38.0
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 6.7
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 31.1
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 23.0
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.8
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 10.1
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 14.8
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 71,
+            "tool_calls": 70,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 366.8
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 6,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.9841,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 267.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.8978,
+            "exact_match": 0.0,
+            "turns": 24,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 351.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.1662,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 171.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.5126,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 298.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.9773,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 243.2
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 27,
+            "tool_calls": 22,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.9377,
+            "exact_match": 0.0,
+            "turns": 23,
+            "tool_calls": 20,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 211.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.7662,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 323.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9831,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 243.6
+          }
+        ]
+      }
+    },
+    "s4a-ruler-step25-inkling-prime": {
+      "run_name": "s4a-ruler-step25-inkling-prime",
+      "model": "inkling-prime-s4a-ruler",
+      "stage": "Stage 4a 8-Turn Episode Agentic RULER",
+      "hf_repo": "SJCaldwell/inkling-prime-v2-ruler",
+      "four_bench_avg_pct": 60.91,
+      "totals_40_tasks": {
+        "tool_calls": 561,
+        "tool_errors": 0,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 8,
+        "sleep_poll_episodes": 5,
+        "timeouts": 13
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 90.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 18.7,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 49.9,
+          "wall_mean_s": 96.4,
+          "timeouts": 1
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 90.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 10.3,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 19.1,
+          "wall_mean_s": 47.2,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 13.3,
+          "avg_subagent_calls": 1.8,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 415.0,
+          "timeouts": 9
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 63.62,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 22.2,
+          "avg_subagent_calls": 1.7,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 267.4,
+          "wall_mean_s": 300.2,
+          "timeouts": 3
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 50.3
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 19,
+            "tool_calls": 18,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 64.6
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.6
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 37.0
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 57,
+            "tool_calls": 57,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 20.3
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 31,
+            "tool_calls": 30,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 213.8
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 16,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 60.7
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 17,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 49.5
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 33.8
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 14.0
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 11,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 109.1
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 53.4
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 7.9
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 10,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 30.1
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 17.3
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 21.0
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 10.3
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 16.5
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 39,
+            "tool_calls": 37,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 193.0
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 20,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 8,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 369.8
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 13,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 12,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.8834,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 162.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.5366,
+            "exact_match": 0.0,
+            "turns": 25,
+            "tool_calls": 22,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 262.8
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9259,
+            "exact_match": 0.0,
+            "turns": 29,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 272.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 32,
+            "tool_calls": 31,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.2
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.9849,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 20,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 215.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.4793,
+            "exact_match": 0.0,
+            "turns": 19,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 256.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.9231,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 210.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.6951,
+            "exact_match": 0.0,
+            "turns": 24,
+            "tool_calls": 23,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 362.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9339,
+            "exact_match": 0.0,
+            "turns": 25,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ]
+      }
+    },
+    "s4b-turn-ruler-step25-inkling-prime": {
+      "run_name": "s4b-turn-ruler-step25-inkling-prime",
+      "model": "inkling-prime-s4b-turn-ruler",
+      "stage": "Stage 4b 8-Turn Turn-Level Agentic RULER",
+      "hf_repo": "SJCaldwell/inkling-prime-v2-turn-ruler-8t",
+      "four_bench_avg_pct": 59.51,
+      "totals_40_tasks": {
+        "tool_calls": 493,
+        "tool_errors": 1,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 8,
+        "sleep_poll_episodes": 2,
+        "timeouts": 12
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 16.6,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 35.1,
+          "wall_mean_s": 87.0,
+          "timeouts": 1
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 80.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 9.5,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 21.7,
+          "wall_mean_s": 37.6,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 0.0,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 1.15,
+          "avg_turns": 10.5,
+          "avg_subagent_calls": 1.5,
+          "subagent_used_pct": 90.0,
+          "wall_p50_s": 420.1,
+          "wall_mean_s": 420.0,
+          "timeouts": 10
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 68.04,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 21.1,
+          "avg_subagent_calls": 2.1,
+          "subagent_used_pct": 100.0,
+          "wall_p50_s": 237.0,
+          "wall_mean_s": 285.3,
+          "timeouts": 1
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 23.3
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 29,
+            "tool_calls": 28,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 116.3
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.1
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 22.7
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 62,
+            "tool_calls": 62,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 25.4
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 17,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 116.1
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 64.5
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 18.1
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 44.8
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 9.2
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 47.4
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 14,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 38.6
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 3,
+            "tool_calls": 2,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 8.8
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 20.1
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 23.3
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 32.6
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 3,
+            "tool_calls": 2,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.9
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 12.7
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 38,
+            "tool_calls": 37,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 169.7
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 7,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 7,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 9,
+            "tool_calls": 8,
+            "tool_errors": 1,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 7,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 8,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 14,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.952,
+            "exact_match": 0.0,
+            "turns": 21,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 392.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.9103,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 200.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9503,
+            "exact_match": 0.0,
+            "turns": 20,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 215.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.794,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 19,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 402.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.9624,
+            "exact_match": 0.0,
+            "turns": 22,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 258.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.505,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 17,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 205.9
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.8959,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 23,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 406.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.8339,
+            "exact_match": 0.0,
+            "turns": 21,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 182.7
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 168.2
+          }
+        ]
+      }
+    },
+    "s4c-turn-ruler-20t-inkling-prime": {
+      "run_name": "s4c-turn-ruler-20t-inkling-prime",
+      "model": "inkling-prime-s4c-turn-ruler-20t",
+      "stage": "Stage 4c 20-Turn Turn-Level Agentic RULER (v2 Flagship)",
+      "hf_repo": "SJCaldwell/inkling-prime-v2",
+      "four_bench_avg_pct": 66.07,
+      "totals_40_tasks": {
+        "tool_calls": 550,
+        "tool_errors": 1,
+        "turn1_unknown_tools": 0,
+        "sleep_poll_calls": 6,
+        "sleep_poll_episodes": 3,
+        "timeouts": 10
+      },
+      "benchmarks": {
+        "browsecomp_plus": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 80.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 17.5,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 29.7,
+          "wall_mean_s": 83.2,
+          "timeouts": 0
+        },
+        "codeqa": {
+          "n": 10,
+          "score_pct": 90.0,
+          "exact_pct": 90.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 9.1,
+          "avg_subagent_calls": 0.0,
+          "subagent_used_pct": 0.0,
+          "wall_p50_s": 22.6,
+          "wall_mean_s": 39.2,
+          "timeouts": 0
+        },
+        "oolong": {
+          "n": 10,
+          "score_pct": 10.0,
+          "exact_pct": 10.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.61,
+          "avg_turns": 18.3,
+          "avg_subagent_calls": 1.4,
+          "subagent_used_pct": 90.0,
+          "wall_p50_s": 420.0,
+          "wall_mean_s": 398.0,
+          "timeouts": 9
+        },
+        "oolong_pairs": {
+          "n": 10,
+          "score_pct": 74.28,
+          "exact_pct": 0.0,
+          "t1_unk_pct": 0.0,
+          "tool_err_pct": 0.0,
+          "avg_turns": 19.0,
+          "avg_subagent_calls": 1.5,
+          "subagent_used_pct": 90.0,
+          "wall_p50_s": 214.2,
+          "wall_mean_s": 233.4,
+          "timeouts": 1
+        }
+      },
+      "per_task": {
+        "browsecomp_plus": [
+          {
+            "task_id": "bcplus_100d_q769",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 13,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 39.1
+          },
+          {
+            "task_id": "bcplus_100d_q770",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 22,
+            "tool_calls": 21,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 64.2
+          },
+          {
+            "task_id": "bcplus_100d_q771",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 11.3
+          },
+          {
+            "task_id": "bcplus_100d_q772",
+            "score": 1.0,
+            "exact_match": 0.0,
+            "turns": 7,
+            "tool_calls": 6,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 20.2
+          },
+          {
+            "task_id": "bcplus_100d_q773",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 61,
+            "tool_calls": 60,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 352.1
+          },
+          {
+            "task_id": "bcplus_100d_q774",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.5
+          },
+          {
+            "task_id": "bcplus_100d_q775",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 24,
+            "tool_calls": 23,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 202.7
+          },
+          {
+            "task_id": "bcplus_100d_q776",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 28,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 94.6
+          },
+          {
+            "task_id": "bcplus_100d_q778",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 6,
+            "tool_calls": 5,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.3
+          },
+          {
+            "task_id": "bcplus_100d_q781",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 14.9
+          }
+        ],
+        "codeqa": [
+          {
+            "task_id": "codeqa_00_66fa208bbb02136c067c5fc1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 13.7
+          },
+          {
+            "task_id": "codeqa_01_66ec56dd821e116aacb1cd0e",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 47.1
+          },
+          {
+            "task_id": "codeqa_02_66fa3843bb02136c067c655d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 16,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 39.5
+          },
+          {
+            "task_id": "codeqa_03_66f1dac1821e116aacb27df1",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 9.6
+          },
+          {
+            "task_id": "codeqa_04_66fa50acbb02136c067c6827",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 25.7
+          },
+          {
+            "task_id": "codeqa_05_66ebd3ba5a08c7b9b35e0446",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 34.6
+          },
+          {
+            "task_id": "codeqa_06_66fa2734bb02136c067c627a",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 5,
+            "tool_calls": 4,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.4
+          },
+          {
+            "task_id": "codeqa_07_66fa542bbb02136c067c686d",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 4,
+            "tool_calls": 3,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 15.2
+          },
+          {
+            "task_id": "codeqa_08_66f3df1e821e116aacb2f7be",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 8,
+            "tool_calls": 7,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 19.5
+          },
+          {
+            "task_id": "codeqa_09_66ed5be2821e116aacb1fb57",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 30,
+            "tool_calls": 29,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 167.7
+          }
+        ],
+        "oolong": [
+          {
+            "task_id": "oolong_131072_17000208",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 16,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000209",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 29,
+            "tool_calls": 28,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000210",
+            "score": 1.0,
+            "exact_match": 1.0,
+            "turns": 14,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 199.3
+          },
+          {
+            "task_id": "oolong_131072_17000211",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 11,
+            "tool_calls": 11,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000212",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 29,
+            "tool_calls": 29,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000213",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 24,
+            "tool_calls": 24,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000214",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000215",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_131072_17000216",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 14,
+            "tool_errors": 1,
+            "timed_out": true,
+            "wall_seconds": 420.1
+          },
+          {
+            "task_id": "oolong_131072_17000217",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 10,
+            "tool_calls": 8,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          }
+        ],
+        "oolong_pairs": [
+          {
+            "task_id": "oolong_pairs_32768_task01",
+            "score": 0.976,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 15,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 182.6
+          },
+          {
+            "task_id": "oolong_pairs_32768_task02",
+            "score": 0.9071,
+            "exact_match": 0.0,
+            "turns": 15,
+            "tool_calls": 14,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 226.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task03",
+            "score": 0.9438,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 10,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 212.3
+          },
+          {
+            "task_id": "oolong_pairs_32768_task04",
+            "score": 0.9144,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 275.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task05",
+            "score": 0.7177,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 12,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 233.1
+          },
+          {
+            "task_id": "oolong_pairs_32768_task06",
+            "score": 0.9618,
+            "exact_match": 0.0,
+            "turns": 28,
+            "tool_calls": 27,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 216.2
+          },
+          {
+            "task_id": "oolong_pairs_32768_task07",
+            "score": 0.1119,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 158.5
+          },
+          {
+            "task_id": "oolong_pairs_32768_task08",
+            "score": 0.9451,
+            "exact_match": 0.0,
+            "turns": 18,
+            "tool_calls": 13,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 207.4
+          },
+          {
+            "task_id": "oolong_pairs_32768_task09",
+            "score": 0.0,
+            "exact_match": 0.0,
+            "turns": 24,
+            "tool_calls": 16,
+            "tool_errors": 0,
+            "timed_out": true,
+            "wall_seconds": 420.0
+          },
+          {
+            "task_id": "oolong_pairs_32768_task10",
+            "score": 0.9497,
+            "exact_match": 0.0,
+            "turns": 17,
+            "tool_calls": 9,
+            "tool_errors": 0,
+            "timed_out": false,
+            "wall_seconds": 201.8
+          }
+        ]
+      }
+    }
+  },
+  "judge_scaling_ablation": {
+    "stage4a_8t_episode_ruler": {
+      "judge_max_turns": 8,
+      "ok_groups": 170,
+      "total_groups": 200,
+      "ok_pct": 85.0,
+      "raw_pass_vs_fail_inversions": 0,
+      "mixed_pass_fail_pairs": 155,
+      "all_pass_broken": "112/121",
+      "all_fail_broken": "7/19",
+      "pool_ok_pct": {
+        "rlm_depth1_worker": 100.0,
+        "rlm_mapreduce_linear": 64.0,
+        "rlm_mapreduce_pairs": 80.0,
+        "rlm_multihop_research": 92.0,
+        "rlm_routing_inline": 100.0,
+        "scale800": 52.0,
+        "termgrade": 92.0
+      },
+      "tinker_usd": 32.06
+    },
+    "stage4b_8t_turn_ruler": {
+      "judge_max_turns": 8,
+      "ok_groups": 166,
+      "total_groups": 200,
+      "ok_pct": 83.0,
+      "raw_pass_vs_fail_inversions": 0,
+      "mixed_pass_fail_pairs": 147,
+      "all_pass_broken": "107/115",
+      "all_fail_broken": "13/24",
+      "scored_turns": 2303,
+      "neg_turns_in_pass": 428,
+      "pos_turns_in_fail": 142,
+      "mean_sign_flips_per_step": 52.5,
+      "mean_informative_groups_pct": 90.5,
+      "heldout_dev_pass1_pct": 67.65,
+      "pool_ok_pct": {
+        "rlm_depth1_worker": 100.0,
+        "rlm_mapreduce_linear": 72.0,
+        "rlm_mapreduce_pairs": 52.0,
+        "rlm_multihop_research": 100.0,
+        "rlm_routing_inline": 100.0,
+        "scale800": 56.0,
+        "termgrade": 84.0
+      },
+      "tinker_usd": 31.92
+    },
+    "stage4c_20t_turn_ruler": {
+      "judge_max_turns": 20,
+      "ok_groups": 199,
+      "total_groups": 200,
+      "ok_pct": 99.5,
+      "groups_over_8_turns": 60,
+      "judge_turns_min_med_max": [
+        4,
+        7,
+        13
+      ],
+      "raw_pass_vs_fail_inversions": 0,
+      "mixed_pass_fail_pairs": 197,
+      "all_pass_broken": "120/120",
+      "all_fail_broken": "19/19",
+      "scored_turns": 3149,
+      "neg_turns_in_pass": 566,
+      "pos_turns_in_fail": 267,
+      "mean_sign_flips_per_step": 76.2,
+      "mean_informative_groups_pct": 100.0,
+      "heldout_dev_pass1_pct": 85.29,
+      "pool_ok_pct": {
+        "rlm_depth1_worker": 100.0,
+        "rlm_mapreduce_linear": 100.0,
+        "rlm_mapreduce_pairs": 100.0,
+        "rlm_multihop_research": 100.0,
+        "rlm_routing_inline": 100.0,
+        "scale800": 100.0,
+        "termgrade": 96.0
+      },
+      "tinker_usd": 32.93
+    }
+  }
+}
