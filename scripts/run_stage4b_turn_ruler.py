@@ -109,7 +109,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Stage 4b Turn-Level Agentic RULER RLVR")
     parser.add_argument("--resume-state", type=str, default=DEFAULT_STAGE3B_BEST_CKPT)
     parser.add_argument("--judge-model", type=str, default=DEFAULT_JUDGE_MODEL)
-    parser.add_argument("--judge-max-turns", type=int, default=8)
+    parser.add_argument("--judge-max-turns", type=int, default=20)
     parser.add_argument("--judge-concurrency", type=int, default=8)
     parser.add_argument("--turn-credit-weight", type=float, default=0.25)
     parser.add_argument("--steps", type=int, default=25)

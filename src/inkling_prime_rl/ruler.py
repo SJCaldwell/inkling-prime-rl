@@ -37,6 +37,7 @@ from inkling_prime_rl.rollout import (
     run_episode,
 )
 from inkling_prime_rl.sandbox_pool import LocalSandboxPool, SandboxPool, SandboxSession
+from inkling_prime_rl.tito import TITOTrajectoryBuilder
 
 
 @dataclass(frozen=True)
@@ -44,13 +45,14 @@ class RulerConfig:
     """Configuration for the Agentic RLM-Judging-RLM RULER scorer."""
 
     judge_model: str = "thinkingmachines/Inkling-2-Small"
-    judge_max_turns: int = 8
+    judge_max_turns: int = 20
     judge_max_tokens_per_turn: int = 8192
     judge_temperature: float = 0.2
     judge_concurrency: int = 8
-    judge_timeout_s: float = 180.0
+    judge_timeout_s: float = 240.0
     allow_judge_subagents: bool = True
     judge_subagent_max_turns: int = 4
+    enable_no_tool_retry: bool = True
     # Strict fail < pass hybrid weighting: max_fail (0.65) < min_pass (0.70)
     pass_base_reward: float = 0.70
     pass_ruler_weight: float = 0.30
@@ -82,6 +84,7 @@ class RulerGroupVerdict:
     judge_tokens: int
     judge_wall_seconds: float
     turn_scores: tuple[dict[int, float], ...] = ()
+    retry_used: bool = False
     error: str | None = None
 
 
@@ -189,8 +192,10 @@ def build_ruler_judge_prompt(num_rollouts: int, *, enable_turn_scores: bool = Fa
             "fan-out (`spawn_many` / parallel `spawn` with concise child specs), clean aggregation & "
             "verification, or crisp direct Python solve with zero waste.\n"
             "   - **Negative (`-0.5` to `-1.0`):** `asyncio.sleep()` / `time.sleep()` busy-polling, "
-            "premature trailing `await rlm.end_turn()` after children already settled, redundant "
-            "waiting / inbox-checking turns that make zero forward progress, tool/syntax/attribute "
+            "premature trailing `await rlm.end_turn()` OR premature plain-text waiting messages "
+            "(e.g. 'Awaiting last worker.') emitted when all children have already settled without "
+            "checking `await rlm.list_subagents()` / disk outputs and writing the final answer (`-1.0`!), "
+            "redundant waiting / inbox-checking turns that make zero forward progress, tool/syntax/attribute "
             "errors, `/tmp` leaks, duplicate child names, or theatrical over-spawning on trivial tasks.\n"
             "   - Use the EXACT `turn_idx` integer (as a JSON string key) from `rollouts/r{i}.json`!\n\n"
             "Output requirement:\n"
@@ -200,7 +205,9 @@ def build_ruler_judge_prompt(num_rollouts: int, *, enable_turn_scores: bool = Fa
             f'  "turn_scores": [{{"<turn_idx>": <float in [-1,1]>}}, ... ({num_rollouts} dicts, one per rollout)],\n'
             '  "rationale": "<concise comparison highlighting key pivotal turns>"\n'
             "}\n"
-            "Finish quickly (2-4 Python turns) and confirm in your final message that `ruler_scores.json` was written."
+            "Keep your Python inspection compact (combine reads into 1-3 scripts so you write "
+            "`ruler_scores.json` well before your turn limit) and confirm in your final message "
+            "that `ruler_scores.json` was written."
         )
     else:
         output_spec = (
@@ -479,7 +486,33 @@ class AgenticRulerScorer:
                 judge_sub_calls=int(ep.metrics.sub_calls),
                 judge_tokens=int(judge_tokens),
                 judge_wall_seconds=time.monotonic() - t0,
+                retry_used=False,
             )
+
+        # Tool-free forced JSON finalization retry ("NO MORE TOOLS — OUTPUT THE JSON NOW")
+        if self.config.enable_no_tool_retry:
+            retry_parsed, retry_toks = await self._force_json_finalization(
+                ws_files=ws_files,
+                group=group,
+                judge_ep=ep,
+            )
+            judge_tokens += retry_toks
+            if retry_parsed is not None:
+                r_scores, r_turns, r_rationale = retry_parsed
+                return RulerGroupVerdict(
+                    task_id=task_id,
+                    pool_name=pool_name,
+                    ok=True,
+                    scores=tuple(r_scores),
+                    turn_scores=tuple(r_turns),
+                    rationale=r_rationale,
+                    judge_turns=int(ep.metrics.turns) + 1,
+                    judge_sub_calls=int(ep.metrics.sub_calls),
+                    judge_tokens=int(judge_tokens),
+                    judge_wall_seconds=time.monotonic() - t0,
+                    retry_used=True,
+                )
+
         return RulerGroupVerdict(
             task_id=task_id,
             pool_name=pool_name,
@@ -490,8 +523,92 @@ class AgenticRulerScorer:
             judge_sub_calls=int(ep.metrics.sub_calls),
             judge_tokens=int(judge_tokens),
             judge_wall_seconds=time.monotonic() - t0,
+            retry_used=self.config.enable_no_tool_retry,
             error=str(captured.get("error") or "judge_no_verdict"),
         )
+
+    async def _force_json_finalization(
+        self,
+        *,
+        ws_files: dict[str, str],
+        group: Sequence[EpisodeResult],
+        judge_ep: EpisodeResult,
+    ) -> tuple[tuple[list[float], list[dict[int, float]], str] | None, int]:
+        """Force a single tool-free JSON completion when the judge exhausts turns or skips output."""
+        n = len(group)
+        notes: list[str] = []
+        for tr in (judge_ep.trace or {}).get("root_turns") or []:
+            tidx = tr.get("turn_idx")
+            if tr.get("reasoning_preview"):
+                notes.append(f"[Judge turn {tidx} note] {str(tr['reasoning_preview'])[:500]}")
+            for tc in tr.get("tool_calls") or []:
+                out_prev = str(tc.get("output_preview") or "").strip()
+                if out_prev:
+                    notes.append(f"[Judge turn {tidx} stdout]\n{out_prev[:1200]}")
+        digest = "\n\n".join(notes)
+        if len(digest) > 14_000:
+            digest = digest[-14_000:]
+
+        valid_turn_idxs = [
+            [int(tr.get("turn_idx", k)) for k, tr in enumerate((ep.trace or {}).get("root_turns") or [])]
+            for ep in group
+        ]
+        schema_block = (
+            '{\n'
+            f'  "scores": [<float in [0,1] for r0>, ..., <float in [0,1] for r{n - 1}>],\n'
+            f'  "turn_scores": [{{"<turn_idx>": <float in [-1,1]>}}, ... ({n} dicts)],\n'
+            '  "rationale": "<concise comparative rationale>"\n'
+            '}'
+            if self.config.enable_turn_scores
+            else (
+                f'{{"scores": [<float in [0,1] for r0>, ..., <float in [0,1] for r{n - 1}>], '
+                '"rationale": "<concise comparative rationale>"}'
+            )
+        )
+        turn_hint = (
+            f"\nValid integer `turn_idx` keys per rollout: {json.dumps(valid_turn_idxs)}\n"
+            if self.config.enable_turn_scores
+            else ""
+        )
+
+        user_msg = (
+            "STOP — YOUR TOOL BUDGET HAS ENDED AND NO MORE TOOLS ARE AVAILABLE.\n"
+            "Based on `manifest.json` and your inspection outputs below, immediately output ONLY "
+            "the final JSON verdict object (no markdown fences, no prose outside the JSON).\n\n"
+            f"### manifest.json\n{ws_files.get('manifest.json', '')[:12000]}\n\n"
+            f"### Your Python Inspection Findings\n{digest or '(no stdout captured)'}\n"
+            f"{turn_hint}\n"
+            f"### Required JSON Schema\n{schema_block}\n"
+            "Output ONLY the valid JSON object now:"
+        )
+        builder = TITOTrajectoryBuilder()
+        builder.start(
+            system_prompt=(
+                "You are finalizing an Agentic RL Trajectory Judge (RULER) evaluation. "
+                "NO tools are available. Output ONLY a single valid JSON object matching the schema."
+            ),
+            user_prompt=user_msg,
+            tools=None,
+        )
+        try:
+            prompt_toks = builder.current_prompt_tokens
+            sample = await asyncio.wait_for(
+                self.judge_policy.sample(
+                    prompt_toks,
+                    max_tokens=2048,
+                    temperature=0.1,
+                    stop_tokens=builder.stop_tokens,
+                ),
+                timeout=60.0,
+            )
+            parsed_turn = builder.append_assistant_turn(sample.tokens, sample.logprobs)
+            toks_used = len(prompt_toks) + len(sample.tokens)
+            parsed = _parse_scores_payload(parsed_turn.content_text or "", n)
+            if parsed is None and parsed_turn.reasoning_text:
+                parsed = _parse_scores_payload(parsed_turn.reasoning_text, n)
+            return parsed, toks_used
+        except Exception:
+            return None, 0
 
     async def score_batch(
         self,
@@ -522,6 +639,7 @@ class AgenticRulerScorer:
         groups_with_turn_scores = 0
         total_tagged_turns = 0
         total_eps = 0
+        retry_recovered_count = 0
 
         log_records: list[dict[str, Any]] = []
 
@@ -542,6 +660,8 @@ class AgenticRulerScorer:
 
             if v.ok and len(v.scores) == len(grp):
                 ok_count += 1
+                if v.retry_used:
+                    retry_recovered_count += 1
                 all_scores.extend(v.scores)
                 if len(v.scores) > 1:
                     sd = statistics.pstdev(v.scores)
@@ -599,6 +719,7 @@ class AgenticRulerScorer:
                     "judge_sub_calls": v.judge_sub_calls,
                     "judge_tokens": v.judge_tokens,
                     "judge_wall_seconds": round(v.judge_wall_seconds, 2),
+                    "retry_used": v.retry_used,
                     "error": v.error,
                 }
             )
@@ -612,6 +733,7 @@ class AgenticRulerScorer:
         n_groups = max(1, len(grouped_episodes))
         metrics: dict[str, float] = {
             "ruler/judge_parse_ok_rate": ok_count / n_groups,
+            "ruler/judge_retry_recovered_rate": retry_recovered_count / n_groups,
             "ruler/judge_turns_p50": float(statistics.median(judge_turns)) if judge_turns else 0.0,
             "ruler/judge_sub_calls_per_group": judge_sub_calls / n_groups,
             "ruler/judge_tokens_step": float(judge_tokens_total),

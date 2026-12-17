@@ -179,7 +179,10 @@ def test_agentic_ruler_fallback_on_malformed_judge_output() -> None:
             _make_ep(1, passed=False, raw_reward=0.25),
         ]
         policy = ScriptedInklingPolicy(
-            [render_inkling2_assistant_turn(reasoning="Oops.", content="I forgot to write scores.")]
+            [
+                render_inkling2_assistant_turn(reasoning="Oops.", content="I forgot to write scores."),
+                render_inkling2_assistant_turn(reasoning="Still bad.", content="not json either"),
+            ]
         )
         scorer = AgenticRulerScorer(judge_policy=policy, config=RulerConfig(judge_concurrency=1))
         try:
@@ -275,5 +278,53 @@ def test_turn_level_ruler_per_turn_normalized_advantages_and_strict_masking() ->
         # Check Datum 1 (failing episode): good turn 0 strictly protected relative to bad turn 2
         d1_adv = datums[1].loss_fn_inputs["advantages"].tolist()
         assert d1_adv[2] > d1_adv[7]
+
+    asyncio.run(_run())
+
+
+def test_agentic_ruler_no_tool_json_retry_recovers_max_turns_truncation() -> None:
+    """When judge hits judge_max_turns before writing ruler_scores.json, no-tool retry recovers JSON."""
+    async def _run() -> None:
+        grp = [
+            _make_ep(0, passed=True, raw_reward=1.0, turns=4, sleep_polls=0),
+            _make_ep(1, passed=True, raw_reward=1.0, turns=16, sleep_polls=3),
+        ]
+        # Judge spends both allowed tool turns inspecting and hits max_turns=2 without writing ruler_scores.json,
+        # then receives the tool-free finalization prompt and outputs the JSON directly!
+        retry_json = json.dumps(
+            {
+                "scores": [0.95, 0.45],
+                "turn_scores": [{"0": 0.9}, {"0": -0.8}],
+                "rationale": "recovered via no-tool finalization pass",
+            }
+        )
+        policy = ScriptedInklingPolicy(
+            [
+                render_inkling2_assistant_turn(reasoning="Inspect manifest.", python_code="print(open('manifest.json').read()[:120])"),
+                render_inkling2_assistant_turn(reasoning="Inspect r0.", python_code="print('checked r0 and r1')"),
+                # 3rd sample comes from _force_json_finalization (tools=None)!
+                render_inkling2_assistant_turn(reasoning="Output JSON now.", content=retry_json),
+            ]
+        )
+        scorer = AgenticRulerScorer(
+            judge_policy=policy,
+            config=RulerConfig(
+                judge_max_turns=2,
+                judge_concurrency=1,
+                enable_turn_scores=True,
+                enable_no_tool_retry=True,
+            ),
+        )
+        try:
+            metrics = await scorer.score_batch([grp], step=0)
+        finally:
+            await scorer.close()
+
+        assert metrics["ruler/judge_parse_ok_rate"] == pytest.approx(1.0)
+        assert metrics["ruler/judge_retry_recovered_rate"] == pytest.approx(1.0)
+        assert metrics["ruler/turn_scores_present_rate"] == pytest.approx(1.0)
+        assert grp[0].reward > grp[1].reward
+        assert grp[0].turn_scores == {0: 0.9}
+        assert grp[1].turn_scores == {0: -0.8}
 
     asyncio.run(_run())
